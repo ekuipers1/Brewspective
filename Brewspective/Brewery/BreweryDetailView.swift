@@ -337,7 +337,7 @@ struct BreweryDetailView: View {
 
     private func actionBarButton(
         icon: String,
-        label: String,
+        label: LocalizedStringKey,
         badge: String? = nil,
         badgeColor: Color = Color.brewHop,
         enabled: Bool = true,
@@ -467,7 +467,7 @@ struct BreweryDetailView: View {
                 target = await LocationUtility.shared.geocode(address: b.fullAddress)
             }
             guard let coord = target else {
-                alertMessage = "Unable to determine location."
+                alertMessage = String(localized: "Unable to determine location.")
                 showAlert = true
                 return
             }
@@ -566,7 +566,7 @@ private struct LegendSheetDetail: View {
         }
     }
 
-    private func helpRow(icon: String, text: String) -> some View {
+    private func helpRow(icon: String, text: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: icon)
                 .font(.system(size: 16))

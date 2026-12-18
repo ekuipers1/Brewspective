@@ -693,8 +693,8 @@ struct SettingsView: View {
     private func creditRow(
         icon: String,
         iconTint: Color,
-        label: String,
-        linkText: String,
+        label: LocalizedStringKey,
+        linkText: LocalizedStringKey,
         url: String
     ) -> some View {
         Link(destination: URL(string: url)!) {

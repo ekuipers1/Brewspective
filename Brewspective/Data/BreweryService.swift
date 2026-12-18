@@ -141,11 +141,11 @@ enum BreweryError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidURL:           return "Invalid URL."
-        case .invalidResponse:      return "Invalid server response."
-        case .httpError(let code):  return "Server error \(code)."
-        case .decodingFailed(let e): return "Decoding failed: \(e.localizedDescription)"
-        case .noData:               return "No data received."
+        case .invalidURL:            return String(localized: "Invalid URL.")
+        case .invalidResponse:       return String(localized: "Invalid server response.")
+        case .httpError(let code):   return String(localized: "Server error \(code).")
+        case .decodingFailed(let e): return String(localized: "Couldn't read the data: \(e.localizedDescription)")
+        case .noData:                return String(localized: "No data received.")
         }
     }
 }
