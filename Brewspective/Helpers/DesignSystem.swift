@@ -479,173 +479,261 @@ struct ActionPill: View {
     }
 }
 
-// MARK: - LoadingView — Tap handle drip
-
-// The tap handle assembly:
-//   TapKnob (rounded pill at top)
-//     │
-//   TapBody (tall rounded rect, amber border)
-//     │
-//   TapBase (short wide rect)
-//     │
-//   DrippingBeer (animated gold drop that grows and falls)
-
-private struct TapHandle: View {
-    var body: some View {
-        VStack(spacing: 0) {
-            // Knob
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color.brewAmber)
-                .frame(width: 44, height: 22)
-
-            // Body
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.brewMalt)
-                .frame(width: 26, height: 80)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .stroke(Color.brewAmber, lineWidth: 2)
-                )
-                // Brand label engraved on body
-                .overlay(
-                    Text("B")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundColor(Color.brewAmber.opacity(0.4))
-                )
-
-            // Base
-            RoundedRectangle(cornerRadius: 5, style: .continuous)
-                .fill(Color.brewMalt)
-                .frame(width: 46, height: 12)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 5, style: .continuous)
-                        .stroke(Color.brewAmber, lineWidth: 2)
-                )
-        }
-    }
-}
-
-private struct DrippingBeer: View {
-    @State private var dripHeight: CGFloat = 0
-    @State private var dripOpacity: Double = 0
-    @State private var dropY: CGFloat = 0
-    @State private var dropOpacity: Double = 0
-    @State private var dropScale: CGFloat = 1
-
-    var body: some View {
-        ZStack(alignment: .top) {
-            // Growing drip from the tap base
-            RoundedRectangle(cornerRadius: 4, style: .continuous)
-                .fill(Color.brewGold)
-                .frame(width: 10, height: max(0, dripHeight))
-                .opacity(dripOpacity)
-
-            // Falling drop
-            Circle()
-                .fill(Color.brewGold)
-                .frame(width: 12, height: 12)
-                .scaleEffect(dropScale)
-                .offset(y: dropY)
-                .opacity(dropOpacity)
-        }
-        .frame(width: 12, height: 80, alignment: .top)
-        .onAppear { startLoop() }
-    }
-
-    private func startLoop() {
-        // Reset
-        dripHeight = 0; dripOpacity = 0
-        dropY = 0; dropOpacity = 0; dropScale = 1
-
-        // Phase 1 — drip grows down from tap
-        withAnimation(.easeIn(duration: 0.8)) {
-            dripHeight = 32
-            dripOpacity = 1
-        }
-
-        // Phase 2 — drip detaches and falls
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.85) {
-            withAnimation(.easeIn(duration: 0.4)) {
-                dripHeight = 0
-                dripOpacity = 0
-            }
-            dropOpacity = 1
-            withAnimation(.easeIn(duration: 0.5)) {
-                dropY = 70
-            }
-            // Splat
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
-                withAnimation(.easeOut(duration: 0.2)) {
-                    dropScale = 2.2
-                    dropOpacity = 0
-                }
-                // Loop
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                    startLoop()
-                }
-            }
-        }
-    }
-}
+// MARK: - LoadingView — a pint being poured
+//
+// One clock (`t`, seconds since the view appeared) drives every part, so the
+// pour, the fill, the bubbles and the foam always stay in step:
+//   0.00–0.45  glass outline draws itself
+//   0.35–1.50  a golden stream pours in; the beer rises with a settling wave
+//   1.10–2.00  the foam head grows and domes over the rim
+//   1.55–2.25  wordmark and tagline rise in
+// With Reduce Motion on, the finished pint is shown without movement.
+// `onFinished` is called once the pint has been on screen for a moment.
 
 struct LoadingView: View {
-    @State private var handleRock: Double = 0
-    @State private var glowOpacity: Double = 0.3
+    /// Length of the animation, and how long the finished pint stays up.
+    static let duration: Double = 2.3
+    static let hold: Double = 0.5
+
+    var onFinished: () -> Void = {}
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var clock = AnimationClock()
 
     var body: some View {
-        ZStack {
-            Color.brewDark.ignoresSafeArea()
+        TimelineView(.animation(paused: reduceMotion)) { timeline in
+            let elapsed = reduceMotion ? Self.duration : clock.tick(timeline.date)
+            let t = min(elapsed, Self.duration)
+            let finished = elapsed >= Self.duration + Self.hold
+            ZStack {
+                Color.brewDark.ignoresSafeArea()
 
-            VStack(spacing: 0) {
-                Spacer()
+                VStack(spacing: 0) {
+                    Spacer()
 
-                // Tap + drip assembly
-                ZStack(alignment: .top) {
-                    // Ambient glow behind handle
-                    Circle()
-                        .fill(Color.brewAmber.opacity(glowOpacity))
-                        .frame(width: 120, height: 120)
-                        .blur(radius: 28)
-                        .offset(y: 20)
-                        .animation(
-                            .easeInOut(duration: 1.8).repeatForever(autoreverses: true),
-                            value: glowOpacity
-                        )
+                    ZStack {
+                        // Warm glow that builds up as the glass fills
+                        Circle()
+                            .fill(Color.brewAmber)
+                            .frame(width: 190, height: 190)
+                            .blur(radius: 50)
+                            .opacity(0.5 * Ease.progress(t, 0.3, 1.6))
+                            .offset(y: 50)
 
-                    VStack(spacing: 0) {
-                        TapHandle()
-                            .rotationEffect(.degrees(handleRock), anchor: .bottom)
-                            .animation(
-                                .easeInOut(duration: 2.2).repeatForever(autoreverses: true),
-                                value: handleRock
-                            )
-
-                        DrippingBeer()
-                            .offset(y: -4)
+                        Canvas { ctx, size in
+                            PintRenderer(t: t).draw(in: &ctx, size: size)
+                        }
+                        .frame(width: PintRenderer.size.width, height: PintRenderer.size.height)
                     }
+                    .accessibilityHidden(true)
+
+                    Spacer().frame(height: 28)
+
+                    VStack(spacing: 8) {
+                        Text("Brewspective")
+                            .font(.title2)
+                            .fontWeight(.bold)
+                            .foregroundColor(.white)
+                            .opacity(Ease.progress(t, 1.55, 2.05))
+                            .offset(y: 12 * (1 - Ease.out(Ease.progress(t, 1.55, 2.05))))
+
+                        Text("Finding your next pint…")
+                            .font(.subheadline)
+                            .foregroundColor(Color.white.opacity(0.45))
+                            .opacity(Ease.progress(t, 1.75, 2.25))
+                            .offset(y: 10 * (1 - Ease.out(Ease.progress(t, 1.75, 2.25))))
+                    }
+                    .accessibilityElement(children: .combine)
+
+                    Spacer()
                 }
-                .frame(height: 220)
-
-                Spacer().frame(height: 32)
-
-                // Wordmark
-                VStack(spacing: 8) {
-                    Text("Brewspective")
-                        .font(.title3)
-                        .fontWeight(.bold)
-                        .foregroundColor(.white)
-
-                    Text("Finding your next pint…")
-                        .font(.subheadline)
-                        .foregroundColor(Color.white.opacity(0.4))
-                }
-
-                Spacer()
+            }
+            .onChange(of: finished) { _, done in
+                if done { onFinished() }
             }
         }
-        .onAppear {
-            handleRock = -3
-            glowOpacity = 0.6
+        .task {
+            // The timeline is paused with Reduce Motion, so finish on a timer instead.
+            guard reduceMotion else { return }
+            try? await Task.sleep(for: .seconds(1.2))
+            onFinished()
+        }
+    }
+}
+
+/// Elapsed animation time that advances at most one frame (1/30 s) per update.
+/// If launch work stalls the main thread, the animation pauses instead of
+/// jumping ahead and skipping the pour. A class, so ticking doesn't re-render.
+final class AnimationClock {
+    private(set) var elapsed: Double = 0
+    private var last: Date?
+
+    func tick(_ now: Date) -> Double {
+        if let last {
+            elapsed += min(max(now.timeIntervalSince(last), 0), 1.0 / 30)
+        }
+        last = now
+        return elapsed
+    }
+}
+
+/// Small easing helpers for time-driven animation.
+enum Ease {
+    /// 0 before `from`, 1 after `to`, linear in between.
+    static func progress(_ t: Double, _ from: Double, _ to: Double) -> Double {
+        min(max((t - from) / (to - from), 0), 1)
+    }
+    static func out(_ x: Double) -> Double { 1 - pow(1 - x, 3) }
+    static func inOut(_ x: Double) -> Double { x < 0.5 ? 4 * x * x * x : 1 - pow(-2 * x + 2, 3) / 2 }
+    /// Overshoots slightly before settling at 1.
+    static func back(_ x: Double) -> Double {
+        let c1 = 1.70158, c3 = c1 + 1
+        return 1 + c3 * pow(x - 1, 3) + c1 * pow(x - 1, 2)
+    }
+}
+
+/// Draws the pint at time `t`. Coordinates are in a fixed 200 × 300 box.
+private struct PintRenderer {
+    static let size = CGSize(width: 200, height: 300)
+    let t: Double
+
+    // Glass: rim at y 100, base at y 285.
+    private let rimY: CGFloat = 100, baseY: CGFloat = 285
+    private var height: CGFloat { baseY - rimY }
+    private let amberDeep = Color(red: 0.753, green: 0.420, blue: 0.102)
+
+    /// Half width of a nonic pint at `y`: wide rim, small bulge, narrower base.
+    private func halfWidth(_ y: CGFloat) -> CGFloat {
+        let p = Double((y - rimY) / height)
+        let bulge = 5 * exp(-pow((p - 0.16) / 0.07, 2))
+        return CGFloat(70 - 18 * p + bulge)
+    }
+
+    private var glassOutline: Path {
+        var path = Path()
+        let cx = Self.size.width / 2
+        let steps = 40
+        path.move(to: CGPoint(x: cx - halfWidth(rimY), y: rimY))
+        for i in 1...steps {
+            let y = rimY + height * CGFloat(i) / CGFloat(steps)
+            path.addLine(to: CGPoint(x: cx - halfWidth(y), y: y))
+        }
+        for i in (0...steps).reversed() {
+            let y = rimY + height * CGFloat(i) / CGFloat(steps)
+            path.addLine(to: CGPoint(x: cx + halfWidth(y), y: y))
+        }
+        return path
+    }
+
+    // Fill level (0…1 of the glass) and foam thickness over time.
+    private var fill: CGFloat { CGFloat(0.80 * Ease.out(Ease.progress(t, 0.45, 1.6))) }
+    private var foam: CGFloat { CGFloat(0.20 * Ease.inOut(Ease.progress(t, 1.1, 1.9))) }
+    private var surfaceY: CGFloat { baseY - height * fill }
+
+    func draw(in ctx: inout GraphicsContext, size: CGSize) {
+        let cx = size.width / 2
+        let glass = glassOutline
+        var closed = glass
+        closed.closeSubpath()
+
+        // Pouring stream: falls in, then its top end drops away as the pour stops.
+        let streamOn = Ease.progress(t, 0.35, 0.5)
+        if t < 1.5 && streamOn > 0 {
+            let top = 10 + (surfaceY - 10) * CGFloat(Ease.inOut(Ease.progress(t, 1.25, 1.5)))
+            let bottom = min(surfaceY, 10 + (surfaceY - 10) * CGFloat(Ease.out(Ease.progress(t, 0.35, 0.55))))
+            if bottom > top {
+                let w = 8 * CGFloat(streamOn) * CGFloat(1 - 0.4 * Ease.progress(t, 1.1, 1.4))
+                let stream = Path(roundedRect: CGRect(x: cx + 6 - w / 2, y: top, width: w, height: bottom - top), cornerRadius: w / 2)
+                ctx.fill(stream, with: .linearGradient(Gradient(colors: [Color.brewGold, Color.brewAmber]),
+                                                       startPoint: CGPoint(x: 0, y: top), endPoint: CGPoint(x: 0, y: bottom)))
+            }
+        }
+
+        // Inside the glass: beer, bubbles and foam, clipped to the glass shape.
+        ctx.drawLayer { inner in
+            inner.clip(to: closed)
+
+            // Beer with a wave that calms down as the pour ends
+            let agitation = 1 - Ease.progress(t, 1.2, 2.1)
+            let amp = CGFloat(1 + 4.5 * agitation)
+            let phase = t * 7
+            var beer = Path()
+            beer.move(to: CGPoint(x: 0, y: baseY + 4))
+            for x in stride(from: CGFloat(0), through: size.width, by: 4) {
+                let y = surfaceY + amp * CGFloat(sin(Double(x) / 16 + phase))
+                beer.addLine(to: CGPoint(x: x, y: y))
+            }
+            beer.addLine(to: CGPoint(x: size.width, y: baseY + 4))
+            beer.closeSubpath()
+            if fill > 0.002 {
+                inner.fill(beer, with: .linearGradient(
+                    Gradient(stops: [.init(color: Color.brewGold, location: 0),
+                                     .init(color: Color.brewAmber, location: 0.55),
+                                     .init(color: amberDeep, location: 1)]),
+                    startPoint: CGPoint(x: 0, y: rimY + 30), endPoint: CGPoint(x: 0, y: baseY)))
+            }
+
+            // Rising bubbles (fixed seeds, so every launch looks the same)
+            let bubbleIn = Ease.progress(t, 0.6, 0.9)
+            if bubbleIn > 0 {
+                for i in 0..<16 {
+                    let seed = Double(i)
+                    let x = cx + CGFloat(sin(seed * 12.9898) * 48)
+                    let speed = 45 + (seed.truncatingRemainder(dividingBy: 5)) * 14
+                    let travel = Double(baseY - surfaceY)
+                    guard travel > 12 else { continue }
+                    let y = baseY - 6 - CGFloat((t * speed + seed * 37).truncatingRemainder(dividingBy: travel))
+                    guard y > surfaceY + 6 else { continue }
+                    let r = CGFloat(1.4 + (seed.truncatingRemainder(dividingBy: 3)) * 0.7)
+                    inner.fill(Path(ellipseIn: CGRect(x: x + CGFloat(sin(t * 3 + seed)) * 2 - r, y: y - r, width: 2 * r, height: 2 * r)),
+                               with: .color(Color.brewFoam.opacity(0.55 * bubbleIn)))
+                }
+            }
+
+            // Foam sitting on the beer, with a soft bumpy lower edge
+            if foam > 0.002 {
+                let foamTop = surfaceY - height * foam
+                var head = Path(CGRect(x: 0, y: foamTop, width: size.width, height: surfaceY - foamTop))
+                for x in stride(from: CGFloat(10), through: size.width - 10, by: 14) {
+                    head.addEllipse(in: CGRect(x: x - 8, y: surfaceY - 6 + CGFloat(sin(Double(x))) * 2, width: 16, height: 12))
+                    // Bubbly top edge, so the head never shows a flat line
+                    let r = 7 + CGFloat(sin(Double(x) * 0.7 + 1)) * 2
+                    head.addEllipse(in: CGRect(x: x - r, y: foamTop - r * 0.8, width: 2 * r, height: 2 * r))
+                }
+                inner.fill(head, with: .color(Color.brewFoam))
+            }
+        }
+
+        // Foam doming over the rim
+        let dome = Ease.back(Ease.progress(t, 1.55, 2.0))
+        if Ease.progress(t, 1.55, 2.0) > 0 {
+            let bumps: [(dx: CGFloat, r: CGFloat)] = [(-52, 17), (-28, 23), (0, 26), (28, 22), (52, 16)]
+            var top = Path()
+            for b in bumps {
+                let r = b.r * CGFloat(dome)
+                top.addEllipse(in: CGRect(x: cx + b.dx - r, y: rimY + 4 - r * 0.9, width: 2 * r, height: 2 * r * 0.95))
+            }
+            ctx.fill(top, with: .color(Color.brewFoam))
+        }
+
+        // Glass: outline drawing itself, then a highlight and a heavy base
+        let outline = Ease.out(Ease.progress(t, 0, 0.45))
+        ctx.stroke(glass.trimmedPath(from: 0, to: outline),
+                   with: .color(Color.brewFoam.opacity(0.55)),
+                   style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+        let finish = Ease.progress(t, 0.35, 0.8)
+        if finish > 0 {
+            var highlight = Path()
+            for i in 0...30 {
+                let y = rimY + 18 + (height - 50) * CGFloat(i) / 30
+                let point = CGPoint(x: cx - halfWidth(y) + 12, y: y)
+                i == 0 ? highlight.move(to: point) : highlight.addLine(to: point)
+            }
+            ctx.stroke(highlight, with: .color(.white.opacity(0.28 * finish)),
+                       style: StrokeStyle(lineWidth: 5, lineCap: .round))
+            let base = Path(roundedRect: CGRect(x: cx - halfWidth(baseY) + 3, y: baseY - 12,
+                                                width: 2 * halfWidth(baseY) - 6, height: 12), cornerRadius: 5)
+            ctx.fill(base, with: .color(.white.opacity(0.12 * finish)))
         }
     }
 }

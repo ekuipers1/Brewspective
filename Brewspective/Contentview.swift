@@ -28,7 +28,7 @@ struct ContentView: View {
             Color.brewDark.ignoresSafeArea()
 
             if isLoading {
-                LoadingView()
+                LoadingView { isLoading = false }
                     .transition(.opacity)
             } else {
                 mainTabs
@@ -41,7 +41,9 @@ struct ContentView: View {
             // Must be set before the TabView renders.
             UITabBar.appearance().isHidden = true
 
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.8) {
+            // LoadingView ends itself when the pour is done; this is only a
+            // safety net so the app can never get stuck on the intro.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
                 isLoading = false
             }
         }

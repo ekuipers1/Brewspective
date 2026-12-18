@@ -28,6 +28,7 @@
 		AAFAE4A92BFCB26C00E5FC02 /* PrivacyPolicy.txt in Resources */ = {isa = PBXBuildFile; fileRef = AAFAE4A82BFCB26C00E5FC02 /* PrivacyPolicy.txt */; };
 		BE7000000000000000000001 /* BreweryModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE7000000000000000000004 /* BreweryModelTests.swift */; };
 		BE7000000000000000000002 /* StoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE7000000000000000000005 /* StoreTests.swift */; };
+		BE7000000000000000000020 /* PolicyBlockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE7000000000000000000021 /* PolicyBlockTests.swift */; };
 		BE7000000000000000000003 /* BreweryStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE7000000000000000000006 /* BreweryStorageTests.swift */; };
 /* End PBXBuildFile section */
 
@@ -64,6 +65,7 @@
 		AAFAE4A82BFCB26C00E5FC02 /* PrivacyPolicy.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = PrivacyPolicy.txt; sourceTree = "<group>"; };
 		BE7000000000000000000004 /* BreweryModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreweryModelTests.swift; sourceTree = "<group>"; };
 		BE7000000000000000000005 /* StoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreTests.swift; sourceTree = "<group>"; };
+		BE7000000000000000000021 /* PolicyBlockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PolicyBlockTests.swift; sourceTree = "<group>"; };
 		BE7000000000000000000006 /* BreweryStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreweryStorageTests.swift; sourceTree = "<group>"; };
 		BE7000000000000000000007 /* BrewspectiveTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BrewspectiveTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -191,6 +193,7 @@
 			children = (
 				BE7000000000000000000004 /* BreweryModelTests.swift */,
 				BE7000000000000000000005 /* StoreTests.swift */,
+				BE7000000000000000000021 /* PolicyBlockTests.swift */,
 				BE7000000000000000000006 /* BreweryStorageTests.swift */,
 			);
 			path = BrewspectiveTests;
@@ -330,6 +333,7 @@
 			files = (
 				BE7000000000000000000001 /* BreweryModelTests.swift in Sources */,
 				BE7000000000000000000002 /* StoreTests.swift in Sources */,
+				BE7000000000000000000020 /* PolicyBlockTests.swift in Sources */,
 				BE7000000000000000000003 /* BreweryStorageTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -118,6 +118,10 @@ private struct IconPickerSection: View {
         (name: "Hop",          asset: "Hop"),
         (name: "Beer Map",     asset: "Beer Map"),
         (name: "Beer Mugs",    asset: "Beer Mugs"),
+        (name: "Night Pint",   asset: "Night Pint"),
+        (name: "Hop Cone",     asset: "Hop Cone"),
+        (name: "Bubbles",      asset: "Bubbles"),
+        (name: "Cheers",       asset: "Cheers"),
     ]
     @State private var current: String? = nil
 
@@ -252,11 +256,46 @@ private struct WhatsNewSheet: View {
     }
 }
 
+// MARK: - Privacy policy text
+
+/// The privacy policy files use a small subset of Markdown: `###` headings
+/// (sometimes closed with `###` too), blank-line paragraphs and inline `**bold**`.
+/// This splits a file into blocks that the sheet draws as headings and paragraphs.
+enum PolicyBlock: Equatable {
+    case heading(String)
+    case paragraph(String)
+
+    static func parse(_ source: String) -> [PolicyBlock] {
+        source
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .components(separatedBy: "\n\n")
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .map { block in
+                guard block.hasPrefix("#") else { return .paragraph(block) }
+                let title = block.trimmingCharacters(in: CharacterSet(charactersIn: "# "))
+                return .heading(title)
+            }
+    }
+
+    /// Inline Markdown (bold, links) with email addresses turned into mailto links.
+    static func attributed(_ text: String) -> AttributedString {
+        let linked = text.replacingOccurrences(
+            of: #"([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})"#,
+            with: "[$1](mailto:$1)",
+            options: .regularExpression
+        )
+        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        return (try? AttributedString(markdown: linked, options: options)) ?? AttributedString(text)
+    }
+}
+
 // MARK: - Privacy sheet
 
 private struct PrivacySheet: View {
     @Environment(\.dismiss) var dismiss
-    @State private var text = "Loading…"
+    @State private var blocks: [PolicyBlock] = []
+    @State private var failed = false
 
     var body: some View {
         ZStack {
@@ -272,11 +311,31 @@ private struct PrivacySheet: View {
                 .padding(.horizontal, 20).padding(.bottom, 16)
 
                 ScrollView(showsIndicators: false) {
-                    Text(text)
-                        .font(.subheadline)
-                        .foregroundColor(Color.white.opacity(0.7))
-                        .padding(20)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 12) {
+                        if failed {
+                            Text("Privacy policy file not found.")
+                                .font(.subheadline)
+                                .foregroundColor(Color.white.opacity(0.7))
+                        }
+                        ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
+                            switch block {
+                            case .heading(let title):
+                                Text(title)
+                                    .font(.headline)
+                                    .foregroundColor(.white)
+                                    .padding(.top, index == 0 ? 0 : 12)
+                                    .accessibilityAddTraits(.isHeader)
+                            case .paragraph(let text):
+                                Text(PolicyBlock.attributed(text))
+                                    .font(.subheadline)
+                                    .foregroundColor(Color.white.opacity(0.7))
+                                    .lineSpacing(3)
+                                    .tint(Color.brewAmber)
+                            }
+                        }
+                    }
+                    .padding(20)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
@@ -289,9 +348,9 @@ private struct PrivacySheet: View {
         let file = fileMap[code] ?? "PrivacyPolicy"
         if let url = Bundle.main.url(forResource: file, withExtension: "txt"),
            let content = try? String(contentsOf: url, encoding: .utf8) {
-            text = content
+            blocks = PolicyBlock.parse(content)
         } else {
-            text = "Privacy policy file not found."
+            failed = true
         }
     }
 }
