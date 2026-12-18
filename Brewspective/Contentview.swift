@@ -20,7 +20,6 @@ struct ContentView: View {
     @EnvironmentObject var favoritesStore: FavoritesStore
     @EnvironmentObject var recentsStore:   RecentBreweriesStore
 
-    @StateObject private var navigationManager = NavigationManager()
     @StateObject private var tabSelection      = TabSelection()
     @State private var isLoading = true
 
@@ -46,7 +45,6 @@ struct ContentView: View {
                 isLoading = false
             }
         }
-        .environmentObject(navigationManager)
         .environmentObject(tabSelection)
     }
 

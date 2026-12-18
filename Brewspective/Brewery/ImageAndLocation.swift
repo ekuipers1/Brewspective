@@ -4,21 +4,13 @@
 //
 //  Created by Erik Kuipers on 15.06.26.
 //
-//  Consolidates three old files into one:
-//    • ImageViewer.swift       → ImageViewer (grid of local photos)
-//    • BreweryImageView.swift  → FullImageView (single photo fullscreen)
-//    • LocationUtility.swift   → LocationUtility + LocationManager
-//
-//  Delete the three originals after adding this file.
-//
-//  Navigation change:
-//    Old: navigationManager.pop() + custom nav bar
-//    New: system dismiss (.environment(\.dismiss)) — works with both
-//         NavigationStack back swipe and sheet presentation.
+//  Contains:
+//    • ImageViewer     — grid of a brewery's saved photos
+//    • FullImageView   — one photo full screen, pinch to zoom
+//    • LocationUtility — address → coordinate geocoding
 
 import SwiftUI
 import CoreLocation
-import Combine
 
 // MARK: - ImageViewer
 // Grid of locally-stored photos for a brewery.
@@ -58,7 +50,7 @@ struct ImageViewer: View {
         }
         // sheet(item:) so the viewer always gets the photo that was tapped.
         .sheet(item: $selectedPhoto) { photo in
-            FullImageView(image: photo.image)
+            FullImageView(image: photo.loadFullImage() ?? photo.thumbnail)
         }
     }
 
@@ -74,7 +66,7 @@ struct ImageViewer: View {
                     ZStack(alignment: .topTrailing) {
                         // Photo tile
                         Button(action: { selectedPhoto = photo }) {
-                            Image(uiImage: photo.image)
+                            Image(uiImage: photo.thumbnail)
                                 .resizable()
                                 .scaledToFill()
                                 .frame(minWidth: 0, maxWidth: .infinity)
@@ -146,6 +138,7 @@ struct FullImageView: View {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFit()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)   // centred; the ZStack's alignment is for the close button
                 .scaleEffect(scale)
                 .offset(offset)
                 .gesture(
@@ -203,8 +196,7 @@ struct FullImageView: View {
 
 // MARK: - LocationUtility
 // Singleton for geocoding an address string → coordinate.
-// Used by BreweryDetailView and BreweryMapDetailsView fallback.
-// Async/await wrapper added alongside the legacy completion handler.
+// Used by BreweryDetailView when the API has no coordinates for a brewery.
 
 final class LocationUtility {
     static let shared = LocationUtility()
@@ -221,68 +213,6 @@ final class LocationUtility {
             print("LocationUtility: geocoding failed — \(error.localizedDescription)")
             return nil
         }
-    }
-
-    // MARK: Legacy completion wrapper (keeps BreweryDetailView compiling)
-
-    func reverseGeocode(
-        address: String,
-        completion: @escaping (CLLocationCoordinate2D?) -> Void
-    ) {
-        Task {
-            let result = await geocode(address: address)
-            await MainActor.run { completion(result) }
-        }
-    }
-}
-
-// MARK: - LocationManager
-// ObservableObject wrapper around CLLocationManager.
-// Used by MapView's BreweryMapViewModel (which has its own embedded
-// manager), but kept here for any other screen that needs user location.
-
-final class LocationManager: NSObject, CLLocationManagerDelegate, ObservableObject {
-    @Published var userLocation: CLLocationCoordinate2D?
-    @Published var authorizationStatus: CLAuthorizationStatus = .notDetermined
-
-    private let manager = CLLocationManager()
-
-    override init() {
-        super.init()
-        manager.delegate         = self
-        manager.desiredAccuracy  = kCLLocationAccuracyBest
-        manager.requestWhenInUseAuthorization()
-    }
-
-    func requestLocation() {
-        manager.requestLocation()
-    }
-
-    // MARK: CLLocationManagerDelegate
-
-    func locationManager(
-        _ manager: CLLocationManager,
-        didUpdateLocations locations: [CLLocation]
-    ) {
-        guard let loc = locations.first else { return }
-        DispatchQueue.main.async {
-            self.userLocation = loc.coordinate
-        }
-        manager.stopUpdatingLocation()
-    }
-
-    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        DispatchQueue.main.async {
-            self.authorizationStatus = manager.authorizationStatus
-            if manager.authorizationStatus == .authorizedWhenInUse ||
-               manager.authorizationStatus == .authorizedAlways {
-                manager.startUpdatingLocation()
-            }
-        }
-    }
-
-    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        print("LocationManager: \(error.localizedDescription)")
     }
 }
 

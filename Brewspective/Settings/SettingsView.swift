@@ -75,6 +75,7 @@ private struct SettingsRow: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
+            .contentShape(Rectangle())   // whole row is tappable, not only the icon and text
         }
         .buttonStyle(PlainButtonStyle())
     }
@@ -283,7 +284,7 @@ private struct PrivacySheet: View {
     }
 
     private func loadPrivacy() {
-        let code = Locale.current.languageCode ?? "en"
+        let code = Locale.current.language.languageCode?.identifier ?? "en"
         let fileMap = ["es": "PolíticadePrivacidad", "de": "Datenschutzrichtlinie"]
         let file = fileMap[code] ?? "PrivacyPolicy"
         if let url = Bundle.main.url(forResource: file, withExtension: "txt"),
@@ -750,8 +751,6 @@ private func closeButton(action: @escaping () -> Void) -> some View {
 }
 
 // MARK: - MailView (UIKit bridge)
-// Moved here from AddEstablishmentView / UpdateEstablishmentView.
-// The copy in those old files can be deleted.
 
 struct MailView: UIViewControllerRepresentable {
     @Environment(\.presentationMode) var presentationMode

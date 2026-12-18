@@ -26,7 +26,20 @@
 		AA9A57692C21BD0800C9A979 /* PolíticadePrivacidad.txt in Resources */ = {isa = PBXBuildFile; fileRef = AA9A57672C21BD0800C9A979 /* PolíticadePrivacidad.txt */; };
 		AAC4ADA92C19CAE4000CC134 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AAC4ADA82C19CAE4000CC134 /* Localizable.xcstrings */; };
 		AAFAE4A92BFCB26C00E5FC02 /* PrivacyPolicy.txt in Resources */ = {isa = PBXBuildFile; fileRef = AAFAE4A82BFCB26C00E5FC02 /* PrivacyPolicy.txt */; };
+		BE7000000000000000000001 /* BreweryModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE7000000000000000000004 /* BreweryModelTests.swift */; };
+		BE7000000000000000000002 /* StoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE7000000000000000000005 /* StoreTests.swift */; };
+		BE7000000000000000000003 /* BreweryStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE7000000000000000000006 /* BreweryStorageTests.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		BE700000000000000000000D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA5FD53B2BD9761200323523 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA5FD5422BD9761200323523;
+			remoteInfo = Brewspective;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		6BF462E42FE00BA0009E32D4 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
@@ -49,10 +62,21 @@
 		AA9A57672C21BD0800C9A979 /* PolíticadePrivacidad.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = "PolíticadePrivacidad.txt"; sourceTree = "<group>"; };
 		AAC4ADA82C19CAE4000CC134 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		AAFAE4A82BFCB26C00E5FC02 /* PrivacyPolicy.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = PrivacyPolicy.txt; sourceTree = "<group>"; };
+		BE7000000000000000000004 /* BreweryModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreweryModelTests.swift; sourceTree = "<group>"; };
+		BE7000000000000000000005 /* StoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreTests.swift; sourceTree = "<group>"; };
+		BE7000000000000000000006 /* BreweryStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreweryStorageTests.swift; sourceTree = "<group>"; };
+		BE7000000000000000000007 /* BrewspectiveTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BrewspectiveTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		AA5FD5402BD9761200323523 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE700000000000000000000B /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -121,6 +145,7 @@
 			isa = PBXGroup;
 			children = (
 				AA5FD5452BD9761200323523 /* Brewspective */,
+				BE7000000000000000000008 /* BrewspectiveTests */,
 				AA5FD5442BD9761200323523 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -129,6 +154,7 @@
 			isa = PBXGroup;
 			children = (
 				AA5FD5432BD9761200323523 /* Brewspective.app */,
+				BE7000000000000000000007 /* BrewspectiveTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -160,6 +186,16 @@
 			path = "Preview Content";
 			sourceTree = "<group>";
 		};
+		BE7000000000000000000008 /* BrewspectiveTests */ = {
+			isa = PBXGroup;
+			children = (
+				BE7000000000000000000004 /* BreweryModelTests.swift */,
+				BE7000000000000000000005 /* StoreTests.swift */,
+				BE7000000000000000000006 /* BreweryStorageTests.swift */,
+			);
+			path = BrewspectiveTests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -180,6 +216,24 @@
 			productReference = AA5FD5432BD9761200323523 /* Brewspective.app */;
 			productType = "com.apple.product-type.application";
 		};
+		BE7000000000000000000009 /* BrewspectiveTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BE7000000000000000000011 /* Build configuration list for PBXNativeTarget "BrewspectiveTests" */;
+			buildPhases = (
+				BE700000000000000000000A /* Sources */,
+				BE700000000000000000000B /* Frameworks */,
+				BE700000000000000000000C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BE700000000000000000000E /* PBXTargetDependency */,
+			);
+			name = BrewspectiveTests;
+			productName = BrewspectiveTests;
+			productReference = BE7000000000000000000007 /* BrewspectiveTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -192,6 +246,10 @@
 				TargetAttributes = {
 					AA5FD5422BD9761200323523 = {
 						CreatedOnToolsVersion = 15.2;
+					};
+					BE7000000000000000000009 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = AA5FD5422BD9761200323523;
 					};
 				};
 			};
@@ -217,6 +275,7 @@
 			projectRoot = "";
 			targets = (
 				AA5FD5422BD9761200323523 /* Brewspective */,
+				BE7000000000000000000009 /* BrewspectiveTests */,
 			);
 		};
 /* End PBXProject section */
@@ -232,6 +291,13 @@
 				AA5FD54E2BD9761400323523 /* Preview Assets.xcassets in Resources */,
 				AAC4ADA92C19CAE4000CC134 /* Localizable.xcstrings in Resources */,
 				AA5FD54B2BD9761400323523 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE700000000000000000000C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -258,7 +324,25 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BE700000000000000000000A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BE7000000000000000000001 /* BreweryModelTests.swift in Sources */,
+				BE7000000000000000000002 /* StoreTests.swift in Sources */,
+				BE7000000000000000000003 /* BreweryStorageTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		BE700000000000000000000E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA5FD5422BD9761200323523 /* Brewspective */;
+			targetProxy = BE700000000000000000000D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		AA5FD54F2BD9761400323523 /* Debug */ = {
@@ -464,6 +548,46 @@
 			};
 			name = Release;
 		};
+		BE700000000000000000000F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 15;
+				DEVELOPMENT_TEAM = 57973X84UC;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				MARKETING_VERSION = 2.1.3;
+				PRODUCT_BUNDLE_IDENTIFIER = eu.eckodesign.BrewspectiveTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Brewspective.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Brewspective";
+			};
+			name = Debug;
+		};
+		BE7000000000000000000010 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 15;
+				DEVELOPMENT_TEAM = 57973X84UC;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				MARKETING_VERSION = 2.1.3;
+				PRODUCT_BUNDLE_IDENTIFIER = eu.eckodesign.BrewspectiveTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Brewspective.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Brewspective";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -481,6 +605,15 @@
 			buildConfigurations = (
 				AA5FD5522BD9761400323523 /* Debug */,
 				AA5FD5532BD9761400323523 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BE7000000000000000000011 /* Build configuration list for PBXNativeTarget "BrewspectiveTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BE700000000000000000000F /* Debug */,
+				BE7000000000000000000010 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

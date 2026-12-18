@@ -14,10 +14,17 @@ import CoreLocation
 @MainActor
 final class MapViewModel: NSObject, ObservableObject, CLLocationManagerDelegate {
 
-    @Published var region = MKCoordinateRegion(
+    private static let defaultSpan = MKCoordinateSpan(latitudeDelta: 0.15, longitudeDelta: 0.15)
+    private static let startRegion = MKCoordinateRegion(
         center: CLLocationCoordinate2D(latitude: 37.7749, longitude: -122.4194),
-        span: MKCoordinateSpan(latitudeDelta: 0.15, longitudeDelta: 0.15)
+        span: defaultSpan
     )
+
+    /// Drives the map. Set it (through move(to:)) to move the map.
+    @Published var cameraPosition: MapCameraPosition = .region(startRegion)
+    /// What the map is showing now, kept current by onMapCameraChange.
+    /// "Search this area" and the fallbacks fetch around its centre.
+    var region = startRegion
     @Published var breweries:       [Brewery] = []
     @Published var selectedBrewery: Brewery?  = nil
     @Published var isLoading        = false
@@ -25,7 +32,6 @@ final class MapViewModel: NSObject, ObservableObject, CLLocationManagerDelegate 
     @Published var userLocation:    CLLocationCoordinate2D? = nil
     @Published var authDenied       = false
 
-    let perPageOptions = [25, 50, 75, 100, 200]
     var mappable: [Brewery] { breweries.filter { $0.coordinate != nil } }
 
     private let locationManager = CLLocationManager()
@@ -82,7 +88,7 @@ final class MapViewModel: NSObject, ObservableObject, CLLocationManagerDelegate 
         guard !isLoading else { return }
         isLoading = true
         loadError = nil
-        region.center = coord
+        move(to: coord, span: region.span)
         do {
             breweries = try await service.fetchNearby(coordinate: coord)
         } catch {
@@ -93,10 +99,7 @@ final class MapViewModel: NSObject, ObservableObject, CLLocationManagerDelegate 
 
     func recenterOnUser() {
         if let loc = userLocation {
-            region = MKCoordinateRegion(
-                center: loc,
-                span: MKCoordinateSpan(latitudeDelta: 0.15, longitudeDelta: 0.15)
-            )
+            move(to: loc, span: Self.defaultSpan)
             Task { await fetch(at: loc) }
         } else {
             locationManager.startUpdatingLocation()
@@ -105,6 +108,12 @@ final class MapViewModel: NSObject, ObservableObject, CLLocationManagerDelegate 
 
     func refresh() {
         Task { await fetch(at: region.center) }
+    }
+
+    func move(to center: CLLocationCoordinate2D, span: MKCoordinateSpan) {
+        let target = MKCoordinateRegion(center: center, span: span)
+        region = target
+        cameraPosition = .region(target)
     }
 }
 
@@ -319,29 +328,7 @@ struct MapView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
 
-            // Map with tappable custom annotations
-            Map(
-                coordinateRegion: $vm.region,
-                interactionModes: .all,
-                showsUserLocation: true,
-                annotationItems: vm.mappable
-            ) { brewery in
-                MapAnnotation(coordinate: brewery.coordinate!) {
-                    BreweryPin(
-                        brewery: brewery,
-                        isSelected: vm.selectedBrewery?.id == brewery.id
-                    ) {
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                            vm.selectedBrewery = vm.selectedBrewery?.id == brewery.id
-                                ? nil : brewery
-                        }
-                    }
-                }
-            }
-            .ignoresSafeArea()
-            .onTapGesture {
-                withAnimation { vm.selectedBrewery = nil }
-            }
+            breweryMap
 
             // Floating controls
             VStack {
@@ -389,10 +376,7 @@ struct MapView: View {
                         if let b = b {
                             vm.selectedBrewery = b
                             if let coord = b.coordinate {
-                                vm.region = MKCoordinateRegion(
-                                    center: coord,
-                                    span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05)
-                                )
+                                vm.move(to: coord, span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05))
                             }
                         }
                     }
@@ -411,6 +395,36 @@ struct MapView: View {
             NavigationStack {
                 BreweryDetailView(breweryId: item.id)
                     .environmentObject(favoritesStore)
+            }
+        }
+    }
+
+    // MARK: - Map
+
+    private var breweryMap: some View {
+        Map(position: $vm.cameraPosition) {
+            UserAnnotation()
+            ForEach(vm.mappable) { brewery in
+                Annotation(brewery.name, coordinate: brewery.coordinate!, anchor: .bottom) {
+                    pin(for: brewery)
+                }
+                .annotationTitles(.hidden)
+            }
+        }
+        .onMapCameraChange(frequency: .onEnd) { context in
+            vm.region = context.region
+        }
+        .ignoresSafeArea()
+        .onTapGesture {
+            withAnimation { vm.selectedBrewery = nil }
+        }
+    }
+
+    private func pin(for brewery: Brewery) -> some View {
+        let isSelected = vm.selectedBrewery?.id == brewery.id
+        return BreweryPin(brewery: brewery, isSelected: isSelected) {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                vm.selectedBrewery = isSelected ? nil : brewery
             }
         }
     }

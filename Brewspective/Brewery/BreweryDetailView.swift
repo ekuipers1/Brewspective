@@ -11,6 +11,7 @@
 
 import SwiftUI
 import MapKit
+import PhotosUI
 import CoreLocation
 
 // MARK: - Inline map subview
@@ -18,21 +19,17 @@ import CoreLocation
 private struct DetailMap: View {
     let coordinate: CLLocationCoordinate2D
 
-    @State private var region: MKCoordinateRegion
-
-    init(coordinate: CLLocationCoordinate2D) {
-        self.coordinate = coordinate
-        _region = State(initialValue: MKCoordinateRegion(
-            center: coordinate,
-            latitudinalMeters: 600,
-            longitudinalMeters: 600
-        ))
-    }
-
     var body: some View {
-        Map(coordinateRegion: $region,
-            annotationItems: [IdentifiableCoordinate(coordinate: coordinate)]) { pin in
-            MapAnnotation(coordinate: pin.coordinate) {
+        // Static preview: no panning or zooming (Directions opens Apple Maps).
+        Map(
+            initialPosition: .region(MKCoordinateRegion(
+                center: coordinate,
+                latitudinalMeters: 600,
+                longitudinalMeters: 600
+            )),
+            interactionModes: []
+        ) {
+            Annotation(coordinate: coordinate) {
                 ZStack {
                     Circle()
                         .fill(Color.brewAmber)
@@ -42,6 +39,8 @@ private struct DetailMap: View {
                         .frame(width: 8, height: 8)
                 }
                 .shadow(color: Color.black.opacity(0.3), radius: 4, y: 2)
+            } label: {
+                EmptyView()
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -128,6 +127,7 @@ struct BreweryDetailView: View {
     @State private var showUpdate   = false
     @State private var imageCount   = 0
     @State private var pickedImage: UIImage?
+    @State private var galleryItem: PhotosPickerItem?
 
     @State private var showAlert    = false
     @State private var alertMessage = ""
@@ -152,9 +152,10 @@ struct BreweryDetailView: View {
             ImagePicker(image: $pickedImage, sourceType: .camera)
                 .onDisappear { savePickedImage() }
         }
-        .sheet(isPresented: $showGallery) {
-            ImagePicker(image: $pickedImage, sourceType: .photoLibrary)
-                .onDisappear { savePickedImage() }
+        .photosPicker(isPresented: $showGallery, selection: $galleryItem, matching: .images)
+        .onChange(of: galleryItem) { _, item in
+            guard let item else { return }
+            Task { await saveGalleryItem(item) }
         }
         .sheet(isPresented: $showViewer, onDismiss: refreshImageCount) {
             ImageViewerSheet(breweryId: breweryId)
@@ -259,10 +260,10 @@ struct BreweryDetailView: View {
                 }
             }
 
-            // Inline map — height scales with device size
+            // Inline map — height scales with the screen (the scroll view's height)
             if let coord = coordinate {
                 DetailMap(coordinate: coord)
-                    .frame(height: UIScreen.main.bounds.height * 0.28)
+                    .containerRelativeFrame(.vertical) { height, _ in height * 0.3 }
             }
 
             // Action bar
@@ -275,6 +276,7 @@ struct BreweryDetailView: View {
                     .foregroundColor(Color.white.opacity(0.6))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(PlainButtonStyle())
             .accessibilityHint("Opens a form to report wrong or missing details for this brewery")
@@ -423,9 +425,7 @@ struct BreweryDetailView: View {
         }
         let address = b.shortAddress
         guard !address.trimmingCharacters(in: .whitespaces).isEmpty else { return }
-        LocationUtility.shared.reverseGeocode(address: address) { coord in
-            coordinate = coord
-        }
+        Task { coordinate = await LocationUtility.shared.geocode(address: address) }
     }
 
     // MARK: Helpers
@@ -434,6 +434,18 @@ struct BreweryDetailView: View {
     // (photos may have been deleted there), so the Photos badge stays right.
     private func refreshImageCount() {
         imageCount = BreweryStorage.shared.getImageCount(for: breweryId)
+    }
+
+    private func saveGalleryItem(_ item: PhotosPickerItem) async {
+        defer { galleryItem = nil }
+        guard let data = try? await item.loadTransferable(type: Data.self),
+              let image = UIImage(data: data) else {
+            alertMessage = String(localized: "The photo couldn't be saved.")
+            showAlert = true
+            return
+        }
+        pickedImage = image
+        savePickedImage()
     }
 
     private func savePickedImage() {
@@ -449,27 +461,21 @@ struct BreweryDetailView: View {
     }
 
     private func openDirections(for b: Brewery) {
-        if let coord = coordinate {
-            let placemark = MKPlacemark(coordinate: coord)
-            let item = MKMapItem(placemark: placemark)
+        Task {
+            var target = coordinate
+            if target == nil {
+                target = await LocationUtility.shared.geocode(address: b.fullAddress)
+            }
+            guard let coord = target else {
+                alertMessage = "Unable to determine location."
+                showAlert = true
+                return
+            }
+            let item = MKMapItem(placemark: MKPlacemark(coordinate: coord))
             item.name = b.name
             item.openInMaps(launchOptions: [
                 MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving
             ])
-        } else {
-            LocationUtility.shared.reverseGeocode(address: b.fullAddress) { coord in
-                guard let coord = coord else {
-                    alertMessage = "Unable to determine location."
-                    showAlert = true
-                    return
-                }
-                let placemark = MKPlacemark(coordinate: coord)
-                let item = MKMapItem(placemark: placemark)
-                item.name = b.name
-                item.openInMaps(launchOptions: [
-                    MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving
-                ])
-            }
         }
     }
 

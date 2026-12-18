@@ -4,21 +4,12 @@
 //
 //  Redesigned by Erik Kuipers
 //
-//  Unified data layer — replaces BreweryModels.swift.
-//  Delete BreweryModels.swift from the project after adding this file.
-//
-//  What changed vs the old split Brewery / BreweryDetail:
-//  ─────────────────────────────────────────────────────
-//  • Single `Brewery` struct decodes both list and detail responses.
-//    All detail fields are optional so a list response (which omits
-//    phone, website etc.) still decodes cleanly.
-//  • `CLLocationCoordinate2D` computed property moved here from
-//    BreweryDetail.
-//  • `FavoriteEntry` — lightweight struct stored in UserDefaults.
-//    Saves name, type, city alongside the ID so FavoritesView never
-//    needs a network call just to show the list.
-//  • `RecentEntry` — same pattern for recently-viewed breweries.
-//  • `Country` model kept for the country-picker in BreweryListView.
+//  Data layer models:
+//  • `Brewery` decodes both list and detail responses. Detail-only fields
+//    are optional, so a list response (no phone, website etc.) still decodes.
+//  • `FavoriteEntry` / `RecentEntry` — small snapshots stored in UserDefaults,
+//    so Favorites and Recents show without a network call.
+//  • `Country` — the country picker's list.
 
 import Foundation
 import CoreLocation
@@ -140,10 +131,6 @@ extension Brewery: Decodable {
     }
 }
 
-// Backwards-compatibility typealias so any remaining references to
-// BreweryDetail in files you haven't migrated yet still compile.
-typealias BreweryDetail = Brewery
-
 // MARK: - Country
 
 struct Country: Identifiable, Hashable, Codable {
@@ -221,8 +208,13 @@ struct RecentEntry: Codable, Identifiable, Hashable {
 final class FavoritesStore: ObservableObject {
     @Published private(set) var favorites: [FavoriteEntry] = []
     private let key = "bs_favorites_v2"
+    private let defaults: UserDefaults
 
-    init() { load() }
+    /// `defaults` is injectable so tests don't touch the app's real favorites.
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        load()
+    }
 
     // MARK: Public interface
 
@@ -258,12 +250,12 @@ final class FavoritesStore: ObservableObject {
 
     private func save() {
         guard let data = try? JSONEncoder().encode(favorites) else { return }
-        UserDefaults.standard.set(data, forKey: key)
+        defaults.set(data, forKey: key)
     }
 
     private func load() {
         // Migrate old format (array of bare ID strings)
-        if let oldIDs = UserDefaults.standard.stringArray(forKey: "FavoriteBreweries"),
+        if let oldIDs = defaults.stringArray(forKey: "FavoriteBreweries"),
            !oldIDs.isEmpty {
             // Preserve ids without names — detail view will show them fine
             favorites = oldIDs.map {
@@ -271,11 +263,11 @@ final class FavoritesStore: ObservableObject {
                               city: nil, stateProvince: nil)
             }
             save()
-            UserDefaults.standard.removeObject(forKey: "FavoriteBreweries")
+            defaults.removeObject(forKey: "FavoriteBreweries")
             return
         }
 
-        guard let data = UserDefaults.standard.data(forKey: key),
+        guard let data = defaults.data(forKey: key),
               let saved = try? JSONDecoder().decode([FavoriteEntry].self, from: data)
         else { return }
         favorites = saved
@@ -288,9 +280,14 @@ final class FavoritesStore: ObservableObject {
 final class RecentBreweriesStore: ObservableObject {
     @Published private(set) var recents: [RecentEntry] = []
     private let key = "bs_recents_v1"
-    private let maxCount = 5
+    static let maxCount = 5
+    private let defaults: UserDefaults
 
-    init() { load() }
+    /// `defaults` is injectable so tests don't touch the app's real history.
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        load()
+    }
 
     func record(_ brewery: Brewery) {
         recents.removeAll { $0.id == brewery.id }
@@ -305,17 +302,17 @@ final class RecentBreweriesStore: ObservableObject {
             ),
             at: 0
         )
-        if recents.count > maxCount { recents = Array(recents.prefix(maxCount)) }
+        if recents.count > Self.maxCount { recents = Array(recents.prefix(Self.maxCount)) }
         save()
     }
 
     private func save() {
         guard let data = try? JSONEncoder().encode(recents) else { return }
-        UserDefaults.standard.set(data, forKey: key)
+        defaults.set(data, forKey: key)
     }
 
     private func load() {
-        guard let data = UserDefaults.standard.data(forKey: key),
+        guard let data = defaults.data(forKey: key),
               let saved = try? JSONDecoder().decode([RecentEntry].self, from: data)
         else { return }
         recents = saved

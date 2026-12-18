@@ -4,13 +4,7 @@
 //
 //  Redesigned by Erik Kuipers
 //
-//  Replaces the old BreweryService.swift, BreweryServiceMap,
-//  BreweryServiceType, and BreweryServiceCountry structs.
-//  Delete the old BreweryService.swift after adding this file.
-//
-//  All methods use async/await. The old completion-handler API
-//  is preserved as thin wrappers so files you migrate later still
-//  compile without changes.
+//  Open Brewery DB client. All methods use async/await.
 //
 //  Endpoints used:
 //  ┌─────────────────────────────────────────────────────────────┐
@@ -20,6 +14,7 @@
 //  │ By type            GET /v1/breweries?by_type=&per_page=     │
 //  │ By country         GET /v1/breweries?by_country=&per_page=  │
 //  │ Near location      GET /v1/breweries?by_dist=lat,lon        │
+//  │ Totals             GET /v1/breweries/meta (same filters)    │
 //  └─────────────────────────────────────────────────────────────┘
 
 import Foundation
@@ -131,50 +126,6 @@ final class BreweryService {
             return try JSONDecoder().decode(T.self, from: data)
         } catch {
             throw BreweryError.decodingFailed(error)
-        }
-    }
-
-    // MARK: - Legacy completion-handler wrappers
-    // These keep old call-sites compiling during migration.
-    // Remove them once all screens are on the async API.
-
-    func fetchBreweries(
-        query: String = "",
-        page: Int = 1,
-        completion: @escaping ([Brewery]?, Error?) -> Void
-    ) {
-        Task {
-            do {
-                let result = query.isEmpty
-                    ? try await fetchBreweries(page: page)
-                    : try await search(query: query, page: page)
-                completion(result, nil)
-            } catch {
-                completion(nil, error)
-            }
-        }
-    }
-
-    func fetchAllBreweries(
-        query: String = "",
-        currentPage: Int = 1,
-        allBreweries: [Brewery] = [],
-        completion: @escaping ([Brewery]?, Error?) -> Void
-    ) {
-        fetchBreweries(query: query, page: currentPage) { [weak self] breweries, error in
-            guard let self = self else { return }
-            if let error = error {
-                completion(nil, error)
-            } else if let breweries = breweries, !breweries.isEmpty {
-                self.fetchAllBreweries(
-                    query: query,
-                    currentPage: currentPage + 1,
-                    allBreweries: allBreweries + breweries,
-                    completion: completion
-                )
-            } else {
-                completion(allBreweries, nil)
-            }
         }
     }
 }

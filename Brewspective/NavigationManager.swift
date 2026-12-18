@@ -4,24 +4,13 @@
 //
 //  Redesigned by Erik Kuipers
 //
-//  The old NavigationManager held a hand-rolled viewStack and ContentView
-//  had a 15-case switch to render the right screen. That's replaced by:
+//  Navigation is a TabView with one NavigationStack per tab (ContentView).
+//  This file holds the two shared pieces that go with it:
+//    • TabSelection — lets any screen switch tabs (e.g. Home's quick-access cards)
+//    • Edge swipe-back while the system navigation bar is hidden
 //
-//    • ContentView  — TabView with 4 NavigationStack tabs
-//    • Each tab manages its own navigation path natively
-//
-//  This file is kept as a thin compatibility shim so any old files that
-//  reference NavigationManager still compile during migration.
-//  Once all screens are rewritten it can be deleted entirely.
-//
-//  Active usage after rebuild:
-//    • .sheet(isPresented:) for SettingsView  ← driven by @State, not this
-//    • Deep-link from HomeView → BreweryListView tab  ← TabSelection below
-//
-//  ─────────────────────────────────────────────────────────────────────────
 
 import SwiftUI
-import Combine
 
 // MARK: - TabSelection
 // Single ObservableObject that lets any screen switch the active tab
@@ -52,67 +41,5 @@ extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
     public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         guard gestureRecognizer === interactivePopGestureRecognizer else { return true }
         return viewControllers.count > 1
-    }
-}
-
-// MARK: - NavigationManager (compatibility shim)
-// Kept so old screens that haven't been migrated yet still compile.
-// The push/pop methods are no-ops — navigation is now handled by
-// NavigationStack path bindings inside each tab.
-
-final class NavigationManager: ObservableObject {
-    @Published private(set) var viewStack: [ViewName] = [.home]
-    @Published var selectedBreweryId: String?
-    @Published var selectedCountry: Country?
-    @Published var selectedImage: UIImage?
-
-    var currentView: ViewName { viewStack.last ?? .home }
-
-    func push(
-        _ view: ViewName,
-        breweryId: String? = nil,
-        image: UIImage? = nil
-    ) {
-        if let id    = breweryId { selectedBreweryId = id }
-        if let image = image     { selectedImage     = image }
-        viewStack.append(view)
-        objectWillChange.send()
-    }
-
-    func pop() {
-        guard viewStack.count > 1 else { return }
-        viewStack.removeLast()
-        objectWillChange.send()
-    }
-
-    func popTo(_ view: ViewName) {
-        while viewStack.count > 1, viewStack.last != view {
-            viewStack.removeLast()
-        }
-        objectWillChange.send()
-    }
-
-    func navigateTo(_ view: ViewName) {
-        viewStack = [view]
-        objectWillChange.send()
-    }
-
-    // ViewName enum — all old cases kept for compile compatibility.
-    // New screens don't use this; they use NavigationStack paths directly.
-    enum ViewName: Equatable {
-        case home
-        case breweryAll
-        case breweryFav
-        case breweryType
-        case breweryMap
-        case brewerySettings
-        case brewerySettingsAdd
-        case brewerySettingsUpdate
-        case breweryDetail
-        case breweryCountry
-        case breweryCountryDetail
-        case breweryTypeViewDetail
-        case breweryImage
-        case breweryImageViewer
     }
 }
