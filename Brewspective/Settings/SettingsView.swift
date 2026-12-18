@@ -299,29 +299,55 @@ private struct PrivacySheet: View {
 
 struct EstablishmentForm: View {
     let mode: Mode
+    /// The brewery being corrected. Opened from a brewery's detail screen
+    /// this prefills the form; from Settings it is nil and the form is blank.
+    let brewery: Brewery?
     @Environment(\.dismiss) var dismiss
 
     enum Mode { case add, update }
 
-    @State private var name           = ""
-    @State private var street         = ""
-    @State private var city           = ""
-    @State private var stateProvince  = ""
-    @State private var postalCode     = ""
-    @State private var country        = ""
-    @State private var phone          = ""
-    @State private var website        = ""
-    @State private var selectedType   = "micro"
+    @State private var name:          String
+    @State private var street:        String
+    @State private var city:          String
+    @State private var stateProvince: String
+    @State private var postalCode:    String
+    @State private var country:       String
+    @State private var phone:         String
+    @State private var website:       String
+    @State private var selectedType:  String
     @State private var submitterType  = "Owner"
     @State private var hasPermission  = false
     @State private var showMail       = false
     @State private var mailResult: Result<MFMailComposeResult, Error>?
-    @State private var isLoading      = false
 
-    private let typeOptions = [
-        "micro", "nano", "regional", "brewpub",
-        "large", "planning", "bar", "contract", "proprietor", "closed"
+    init(mode: Mode, brewery: Brewery? = nil) {
+        self.mode    = mode
+        self.brewery = brewery
+        _name          = State(initialValue: brewery?.name          ?? "")
+        _street        = State(initialValue: brewery?.street        ?? "")
+        _city          = State(initialValue: brewery?.city          ?? "")
+        _stateProvince = State(initialValue: brewery?.stateProvince ?? "")
+        _postalCode    = State(initialValue: brewery?.postalCode    ?? "")
+        _country       = State(initialValue: brewery?.country       ?? "")
+        _phone         = State(initialValue: brewery?.phone         ?? "")
+        _website       = State(initialValue: brewery?.websiteUrl    ?? "")
+        _selectedType  = State(initialValue: brewery?.breweryType   ?? "micro")
+    }
+
+    private static let baseTypes = [
+        "micro", "nano", "regional", "brewpub", "large", "planning",
+        "bar", "contract", "proprietor", "taproom", "closed"
     ]
+
+    // Keep the brewery's own type selectable even if it isn't in the list
+    // (the API also returns e.g. "beergarden" and "cidery").
+    private var typeOptions: [String] {
+        Self.baseTypes.contains(selectedType) ? Self.baseTypes : Self.baseTypes + [selectedType]
+    }
+
+    private var canSubmit: Bool {
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 
     var body: some View {
         ZStack {
@@ -336,16 +362,9 @@ struct EstablishmentForm: View {
                 }
                 .padding(.horizontal, 20).padding(.bottom, 8)
 
-                if isLoading {
-                    Spacer()
-                    ProgressView().tint(Color.brewAmber)
-                    Spacer()
-                } else {
-                    formBody
-                }
+                formBody
             }
         }
-        .onAppear { if mode == .update { Task { await prefill() } } }
         .sheet(isPresented: $showMail) {
             if MFMailComposeViewController.canSendMail() {
                 MailView(
@@ -374,6 +393,15 @@ struct EstablishmentForm: View {
 
     private var formBody: some View {
         Form {
+            if mode == .update && brewery == nil {
+                Section {
+                    Label("Tip: open a brewery and tap “Suggest an edit” to fill this in automatically.",
+                          systemImage: "lightbulb")
+                        .font(.footnote)
+                        .foregroundColor(Color.white.opacity(0.7))
+                }
+            }
+
             Section {
                 TextField("Name of the establishment", text: $name)
                 TextField("Street", text: $street)
@@ -414,35 +442,23 @@ struct EstablishmentForm: View {
 
             Section {
                 Button("Submit") { showMail = true }
-                    .foregroundColor(Color.brewAmber)
+                    .foregroundColor(canSubmit ? Color.brewAmber : Color.white.opacity(0.3))
+                    .disabled(!canSubmit)
+            } footer: {
+                if !canSubmit {
+                    Text("Enter the name of the establishment to submit.")
+                }
             }
         }
         .scrollContentBackground(.hidden)
         .background(Color.brewDark)
     }
 
-    private func prefill() async {
-        guard let id = UserDefaults.standard.string(forKey: "SelectedBreweryId"),
-              !id.isEmpty else { return }
-        isLoading = true
-        do {
-            let b = try await BreweryService().fetchDetail(id: id)
-            name          = b.name
-            selectedType  = b.breweryType
-            street        = b.street         ?? ""
-            city          = b.city           ?? ""
-            stateProvince = b.stateProvince  ?? ""
-            postalCode    = b.postalCode      ?? ""
-            country       = b.country        ?? ""
-            phone         = b.phone          ?? ""
-            website       = b.websiteUrl     ?? ""
-        } catch {}
-        isLoading = false
-    }
-
     private func emailBody() -> String {
-        """
-        Name: \(name)
+        // The Open Brewery DB id tells the maintainers exactly which record to fix.
+        let idLine = brewery.map { "Brewery ID: \($0.id)\n" } ?? ""
+        return """
+        \(idLine)Name: \(name)
         Street: \(street)
         City: \(city)
         State/Province: \(stateProvince)
@@ -730,6 +746,7 @@ private func closeButton(action: @escaping () -> Void) -> some View {
             .background(Color.brewMalt)
             .clipShape(Circle())
     }
+    .accessibilityLabel("Close")
 }
 
 // MARK: - MailView (UIKit bridge)

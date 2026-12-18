@@ -102,6 +102,7 @@ private struct AddressRow: View {
                 .stroke(Color.brewAmber.opacity(0.2), lineWidth: 1))
         }
         .buttonStyle(PlainButtonStyle())
+        .accessibilityHint(copied ? "Address copied" : "Copies the address")
     }
 }
 
@@ -155,11 +156,11 @@ struct BreweryDetailView: View {
             ImagePicker(image: $pickedImage, sourceType: .photoLibrary)
                 .onDisappear { savePickedImage() }
         }
-        .sheet(isPresented: $showViewer) {
+        .sheet(isPresented: $showViewer, onDismiss: refreshImageCount) {
             ImageViewerSheet(breweryId: breweryId)
         }
         .sheet(isPresented: $showUpdate) {
-            EstablishmentForm(mode: .update)
+            EstablishmentForm(mode: .update, brewery: brewery)
         }
         .alert(alertMessage, isPresented: $showAlert) {
             Button("OK", role: .cancel) {}
@@ -176,6 +177,7 @@ struct BreweryDetailView: View {
                 title: "Brewery Information",
                 onBack: { dismiss() },
                 trailingIcon: "info.circle",
+                trailingLabel: "Help",
                 onTrailing: { showLegend = true }
             )
 
@@ -221,6 +223,7 @@ struct BreweryDetailView: View {
                     .clipShape(Circle())
                     .overlay(Circle().stroke(style.tint.opacity(0.3), lineWidth: 1))
             }
+            .accessibilityLabel(favoritesStore.isFavorite(b.id) ? "Remove from favorites" : "Add to favorites")
             .padding(.top, 2)
         }
         .padding(16)
@@ -264,6 +267,18 @@ struct BreweryDetailView: View {
 
             // Action bar
             actionBar(b)
+
+            // Suggest a correction to Open Brewery DB, prefilled with this brewery
+            Button(action: { showUpdate = true }) {
+                Label("Suggest an edit", systemImage: "pencil")
+                    .font(.subheadline).fontWeight(.medium)
+                    .foregroundColor(Color.white.opacity(0.6))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
+            }
+            .buttonStyle(PlainButtonStyle())
+            .accessibilityHint("Opens a form to report wrong or missing details for this brewery")
+            .padding(.bottom, 24)
         }
         .padding(.horizontal, 16)
         .padding(.top, 14)
@@ -316,7 +331,6 @@ struct BreweryDetailView: View {
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
             .stroke(Color.brewAmber.opacity(0.2), lineWidth: 1))
-        .padding(.bottom, 24)
     }
 
     private func actionBarButton(
@@ -395,7 +409,7 @@ struct BreweryDetailView: View {
             brewery = b
             recentsStore.record(b)
             resolveCoordinate(for: b)
-            imageCount = BreweryStorage.shared.getImageCount(for: breweryId)
+            refreshImageCount()
         } catch {
             loadError = error.localizedDescription
         }
@@ -416,13 +430,19 @@ struct BreweryDetailView: View {
 
     // MARK: Helpers
 
+    // Called after loading, after saving, and when the photo viewer closes
+    // (photos may have been deleted there), so the Photos badge stays right.
+    private func refreshImageCount() {
+        imageCount = BreweryStorage.shared.getImageCount(for: breweryId)
+    }
+
     private func savePickedImage() {
         guard let img = pickedImage else { return }
         do {
             try BreweryStorage.shared.saveBreweryImage(id: breweryId, image: img)
-            imageCount = BreweryStorage.shared.getImageCount(for: breweryId)
+            refreshImageCount()
         } catch {
-            alertMessage = "Failed to save image or maximum images reached."
+            alertMessage = error.localizedDescription
             showAlert = true
         }
         pickedImage = nil
@@ -487,6 +507,7 @@ private struct ImageViewerSheet: View {
                             .background(Color.brewMalt)
                             .clipShape(Circle())
                     }
+                    .accessibilityLabel("Close")
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 20)
@@ -518,6 +539,7 @@ private struct LegendSheetDetail: View {
                             .background(Color.brewMalt)
                             .clipShape(Circle())
                     }
+                    .accessibilityLabel("Close")
                 }
                 .padding(20)
 

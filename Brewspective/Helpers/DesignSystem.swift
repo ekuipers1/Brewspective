@@ -127,6 +127,8 @@ struct BrewNavBar: View {
     let title: LocalizedStringKey
     var onBack: (() -> Void)? = nil
     var trailingIcon: String? = nil
+    /// What VoiceOver reads for the trailing button (otherwise it reads the symbol name).
+    var trailingLabel: LocalizedStringKey = "More information"
     var onTrailing: (() -> Void)? = nil
 
     var body: some View {
@@ -142,6 +144,7 @@ struct BrewNavBar: View {
                         .clipShape(Circle())
                         .overlay(Circle().stroke(Color.brewAmber.opacity(0.35), lineWidth: 1))
                 }
+                .accessibilityLabel("Back")
             } else {
                 // Invisible spacer to keep title centred
                 Color.clear.frame(width: 38, height: 38)
@@ -152,6 +155,7 @@ struct BrewNavBar: View {
             Text(title)
                 .font(.headline)
                 .foregroundColor(.white)
+                .accessibilityAddTraits(.isHeader)
 
             Spacer()
 
@@ -166,6 +170,7 @@ struct BrewNavBar: View {
                         .clipShape(Circle())
                         .overlay(Circle().stroke(Color.brewAmber.opacity(0.2), lineWidth: 1))
                 }
+                .accessibilityLabel(trailingLabel)
             } else {
                 Color.clear.frame(width: 38, height: 38)
             }
@@ -219,6 +224,7 @@ struct BrewTabBar: View {
                     .padding(.vertical, 10)
                 }
                 .buttonStyle(PlainButtonStyle())
+                .accessibilityAddTraits(selected == tab ? .isSelected : [])
             }
         }
         .background(Color.brewMalt)
@@ -350,8 +356,10 @@ struct BrewSearchBar: View {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 15))
                 .foregroundColor(focused ? Color.brewAmber : Color.white.opacity(0.35))
+                .accessibilityHidden(true)
 
-            TextField("", text: $text, prompt:
+            // The title gives the field a VoiceOver label; the prompt is what's drawn.
+            TextField(placeholder, text: $text, prompt:
                 Text(placeholder).foregroundColor(Color.white.opacity(0.35))
             )
             .foregroundColor(.white)
@@ -366,6 +374,7 @@ struct BrewSearchBar: View {
                         .foregroundColor(Color.white.opacity(0.4))
                         .font(.system(size: 15))
                 }
+                .accessibilityLabel("Clear search")
             }
         }
         .padding(.horizontal, 14)
@@ -677,20 +686,44 @@ struct LoadingView: View {
     }
 }
 
-// MARK: - BreweryStorage (local image persistence, unchanged logic)
+// MARK: - BreweryStorage (local image persistence)
+// Photos live in Documents as "<breweryId>_<slot>.jpg", slots 1...maxImages.
+// Each photo is identified by its file URL, never by its position in a list,
+// so a missing file in the middle can't make delete hit the wrong photo.
 
-class BreweryStorage {
+struct StoredPhoto: Identifiable {
+    let url: URL
+    let image: UIImage
+    var id: URL { url }
+}
+
+enum BreweryStorageError: LocalizedError {
+    case limitReached
+    case encodingFailed
+
+    var errorDescription: String? {
+        switch self {
+        case .limitReached:   return String(localized: "You can save up to 6 photos per brewery.")
+        case .encodingFailed: return String(localized: "The photo couldn't be saved.")
+        }
+    }
+}
+
+final class BreweryStorage {
     static let shared = BreweryStorage()
+    static let maxImages = 6
     private init() {}
 
     func saveBreweryImage(id: String, image: UIImage) throws {
-        let imageData = image.jpegData(compressionQuality: 1.0)
-        let count = getImageCount(for: id)
-        guard count < 6 else {
-            throw NSError(domain: "Maximum number of images reached", code: 1, userInfo: nil)
+        guard let imageData = image.jpegData(compressionQuality: 1.0) else {
+            throw BreweryStorageError.encodingFailed
         }
-        let filename = documentsDirectory.appendingPathComponent("\(id)_\(count + 1).jpg")
-        try imageData?.write(to: filename, options: .atomic)
+        // First free slot, so a gap left by a failed rename is reused
+        // instead of an existing photo being overwritten.
+        guard let slot = (1...Self.maxImages).first(where: { !fileExists(fileURL(for: id, slot: $0)) }) else {
+            throw BreweryStorageError.limitReached
+        }
+        try imageData.write(to: fileURL(for: id, slot: slot), options: .atomic)
 
         var ids = getStoredIDs()
         if !ids.contains(id) {
@@ -699,24 +732,51 @@ class BreweryStorage {
         }
     }
 
-    func getBreweryImages(by id: String) -> [UIImage] {
-        (1...6).compactMap { i in
-            let url = documentsDirectory.appendingPathComponent("\(id)_\(i).jpg")
-            guard let data = try? Data(contentsOf: url) else { return nil }
-            return UIImage(data: data)
+    /// Saved photos for a brewery, in slot order.
+    func getBreweryPhotos(for id: String) -> [StoredPhoto] {
+        imageURLs(for: id).compactMap { url in
+            guard let data = try? Data(contentsOf: url),
+                  let image = UIImage(data: data) else { return nil }
+            return StoredPhoto(url: url, image: image)
         }
     }
 
     func getImageCount(for id: String) -> Int {
-        (1...6).prefix(while: {
-            FileManager.default.fileExists(
-                atPath: documentsDirectory.appendingPathComponent("\(id)_\($0).jpg").path
-            )
-        }).count
+        imageURLs(for: id).count
+    }
+
+    /// Deletes exactly the given photo, then renumbers the rest to 1...n.
+    func deletePhoto(_ photo: StoredPhoto, for id: String) throws {
+        try FileManager.default.removeItem(at: photo.url)
+        compact(id)
     }
 
     func getStoredIDs() -> [String] {
         UserDefaults.standard.stringArray(forKey: "storedIDs") ?? []
+    }
+
+    // MARK: Private
+
+    /// Existing photo files in slot order. Gaps are skipped, not treated as the end.
+    private func imageURLs(for id: String) -> [URL] {
+        (1...Self.maxImages).map { fileURL(for: id, slot: $0) }.filter(fileExists)
+    }
+
+    /// Moves files down into the lowest free slots. Each target slot is free:
+    /// any file already in it would be the one being moved.
+    private func compact(_ id: String) {
+        for (index, url) in imageURLs(for: id).enumerated() {
+            let target = fileURL(for: id, slot: index + 1)
+            if url != target { try? FileManager.default.moveItem(at: url, to: target) }
+        }
+    }
+
+    private func fileURL(for id: String, slot: Int) -> URL {
+        documentsDirectory.appendingPathComponent("\(id)_\(slot).jpg")
+    }
+
+    private func fileExists(_ url: URL) -> Bool {
+        FileManager.default.fileExists(atPath: url.path)
     }
 
     private var documentsDirectory: URL {

@@ -40,6 +40,7 @@ private struct TypeFilterRow: View {
                             ))
                     }
                     .buttonStyle(PlainButtonStyle())
+                    .accessibilityAddTraits(isActive ? .isSelected : [])
                 }
             }
             .padding(.horizontal, 16)
@@ -75,6 +76,7 @@ private struct CountryPickerSheet: View {
                             .background(Color.brewMalt)
                             .clipShape(Circle())
                     }
+                    .accessibilityLabel("Close")
                 }
                 .padding(.horizontal, 20).padding(.bottom, 16)
 
@@ -156,6 +158,7 @@ private struct LegendSheet: View {
                             .frame(width: 28, height: 28)
                             .background(Color.brewMalt).clipShape(Circle())
                     }
+                    .accessibilityLabel("Close")
                 }
                 .padding(.horizontal, 20).padding(.bottom, 16)
                 ScrollView(showsIndicators: false) {
@@ -242,6 +245,7 @@ struct BreweryListView: View {
                 BrewNavBar(
                     title: "Breweries",
                     trailingIcon: "info.circle",
+                    trailingLabel: "Brewery types",
                     onTrailing: { showLegend = true }
                 )
 
@@ -284,6 +288,7 @@ struct BreweryListView: View {
                         ))
                     }
                     .buttonStyle(PlainButtonStyle())
+                    .accessibilityHint("Choose a country to filter by")
                     Spacer()
                     if !displayed.isEmpty {
                         Text("\(displayed.count) breweries")

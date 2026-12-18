@@ -142,6 +142,8 @@ private struct BreweryPin: View {
             }
         }
         .buttonStyle(PlainButtonStyle())
+        .accessibilityLabel(Text("\(brewery.name), \(brewery.breweryType.capitalized)"))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .scaleEffect(isSelected ? 1.15 : 1.0)
         .animation(.spring(response: 0.25, dampingFraction: 0.7), value: isSelected)
     }
@@ -172,6 +174,7 @@ private struct MiniDetailCard: View {
                         .background(Color.white.opacity(0.08))
                         .clipShape(Circle())
                 }
+                .accessibilityLabel("Close")
             }
             .padding(.horizontal, 14)
             .padding(.top, 12)
@@ -214,6 +217,7 @@ private struct MiniDetailCard: View {
                                 : Color.white.opacity(0.35)
                         )
                 }
+                .accessibilityLabel(favoritesStore.isFavorite(brewery.id) ? "Remove from favorites" : "Add to favorites")
             }
             .padding(.horizontal, 16)
 
@@ -342,10 +346,10 @@ struct MapView: View {
             // Floating controls
             VStack {
                 HStack(spacing: 10) {
-                    controlButton(icon: "location.fill") { vm.recenterOnUser() }
+                    controlButton(icon: "location.fill", label: "Show my location") { vm.recenterOnUser() }
                     Spacer()
                     listButton
-                    controlButton(icon: "arrow.triangle.2.circlepath") { vm.refresh() }
+                    controlButton(icon: "arrow.triangle.2.circlepath", label: "Search this area") { vm.refresh() }
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 56)
@@ -413,7 +417,7 @@ struct MapView: View {
 
     // MARK: - Helpers
 
-    private func controlButton(icon: String, action: @escaping () -> Void) -> some View {
+    private func controlButton(icon: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: 16, weight: .semibold))
@@ -423,6 +427,7 @@ struct MapView: View {
                 .clipShape(Circle())
                 .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
         }
+        .accessibilityLabel(label)
     }
 
     private var listButton: some View {
@@ -443,6 +448,8 @@ struct MapView: View {
             .clipShape(Capsule())
             .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
         }
+        .accessibilityLabel(vm.isLoading ? Text("Loading nearby breweries") : Text("\(vm.breweries.count) nearby"))
+        .accessibilityHint("Shows the breweries as a list")
         .disabled(vm.breweries.isEmpty && !vm.isLoading)
     }
 }

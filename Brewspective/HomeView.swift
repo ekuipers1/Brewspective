@@ -226,6 +226,10 @@ struct HomeView: View {
                     .font(.headline)
                     .foregroundColor(.white)
             }
+            // Read the logo + wordmark as one heading, not "mug" then "Brewspective"
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Brewspective")
+            .accessibilityAddTraits(.isHeader)
 
             Spacer()
 
@@ -238,6 +242,7 @@ struct HomeView: View {
                     .clipShape(Circle())
                     .overlay(Circle().stroke(Color.brewAmber.opacity(0.3), lineWidth: 1))
             }
+            .accessibilityLabel("Settings")
         }
         .padding(.horizontal, 18)
         .padding(.top, 8)

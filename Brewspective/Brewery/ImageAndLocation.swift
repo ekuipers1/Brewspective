@@ -28,17 +28,16 @@ import Combine
 struct ImageViewer: View {
     let breweryId: String
 
-    @State private var images:        [UIImage] = []
-    @State private var selectedImage: UIImage?  = nil
-    @State private var indexToDelete: Int?      = nil
-    @State private var showDeleteAlert          = false
-    @State private var showFullImage            = false
+    @State private var photos:        [StoredPhoto] = []
+    @State private var selectedPhoto: StoredPhoto?  = nil
+    @State private var photoToDelete: StoredPhoto?  = nil
+    @State private var showDeleteAlert              = false
 
     var body: some View {
         ZStack {
             Color.brewDark.ignoresSafeArea()
 
-            if images.isEmpty {
+            if photos.isEmpty {
                 BrewEmptyState(
                     icon: "photo.on.rectangle",
                     title: "No photos yet",
@@ -48,19 +47,18 @@ struct ImageViewer: View {
                 photoGrid
             }
         }
-        .onAppear { images = BreweryStorage.shared.getBreweryImages(by: breweryId) }
+        .onAppear(perform: reload)
         .alert("Delete Image", isPresented: $showDeleteAlert) {
             Button("Delete", role: .destructive) {
-                if let i = indexToDelete { deleteImage(at: i) }
+                if let photo = photoToDelete { delete(photo) }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Are you sure you want to delete this image?")
         }
-        .sheet(isPresented: $showFullImage) {
-            if let img = selectedImage {
-                FullImageView(image: img)
-            }
+        // sheet(item:) so the viewer always gets the photo that was tapped.
+        .sheet(item: $selectedPhoto) { photo in
+            FullImageView(image: photo.image)
         }
     }
 
@@ -72,14 +70,11 @@ struct ImageViewer: View {
                 columns: [GridItem(.flexible(), spacing: 4), GridItem(.flexible(), spacing: 4)],
                 spacing: 4
             ) {
-                ForEach(Array(images.enumerated()), id: \.offset) { index, image in
+                ForEach(Array(photos.enumerated()), id: \.element.id) { index, photo in
                     ZStack(alignment: .topTrailing) {
                         // Photo tile
-                        Button(action: {
-                            selectedImage = image
-                            showFullImage = true
-                        }) {
-                            Image(uiImage: image)
+                        Button(action: { selectedPhoto = photo }) {
+                            Image(uiImage: photo.image)
                                 .resizable()
                                 .scaledToFill()
                                 .frame(minWidth: 0, maxWidth: .infinity)
@@ -88,10 +83,12 @@ struct ImageViewer: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         }
                         .buttonStyle(PlainButtonStyle())
+                        .accessibilityLabel(Text("Photo \(index + 1) of \(photos.count)"))
+                        .accessibilityHint("Opens the photo full screen")
 
                         // Delete button
                         Button(action: {
-                            indexToDelete = index
+                            photoToDelete = photo
                             showDeleteAlert = true
                         }) {
                             Image(systemName: "trash.circle.fill")
@@ -104,6 +101,7 @@ struct ImageViewer: View {
                                 )
                                 .padding(8)
                         }
+                        .accessibilityLabel(Text("Delete photo \(index + 1)"))
                     }
                 }
             }
@@ -111,23 +109,20 @@ struct ImageViewer: View {
         }
     }
 
-    // MARK: Delete logic (renumbers files to stay sequential)
+    // MARK: Data
 
-    private func deleteImage(at index: Int) {
-        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        let target = docs.appendingPathComponent("\(breweryId)_\(index + 1).jpg")
+    private func reload() {
+        photos = BreweryStorage.shared.getBreweryPhotos(for: breweryId)
+    }
+
+    private func delete(_ photo: StoredPhoto) {
         do {
-            try FileManager.default.removeItem(at: target)
-            images.remove(at: index)
-            // Renumber remaining files
-            for i in index..<images.count {
-                let old = docs.appendingPathComponent("\(breweryId)_\(i + 2).jpg")
-                let new = docs.appendingPathComponent("\(breweryId)_\(i + 1).jpg")
-                try? FileManager.default.moveItem(at: old, to: new)
-            }
+            try BreweryStorage.shared.deletePhoto(photo, for: breweryId)
         } catch {
             print("ImageViewer: delete failed — \(error.localizedDescription)")
         }
+        // Files are renumbered after a delete, so read them back fresh.
+        reload()
     }
 }
 
@@ -199,6 +194,7 @@ struct FullImageView: View {
                     .foregroundColor(.white.opacity(0.85))
                     .background(Circle().fill(Color.black.opacity(0.3)))
             }
+            .accessibilityLabel("Close")
             .padding(20)
             .padding(.top, 8)
         }
