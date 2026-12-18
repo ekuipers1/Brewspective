@@ -7,67 +7,47 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		AA2D49F82C25CD350064EDAA /* BreweryImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2D49F72C25CD350064EDAA /* BreweryImageView.swift */; };
-		AA2D49FA2C25CD820064EDAA /* ImageViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2D49F92C25CD820064EDAA /* ImageViewer.swift */; };
-		AA38A92C2C007BD500428A86 /* FavoriteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA38A92B2C007BD500428A86 /* FavoriteView.swift */; };
-		AA51B5BD2BDC08C700C7D4BA /* BrewerySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA51B5BC2BDC08C700C7D4BA /* BrewerySettingsView.swift */; };
+		6BF462E52FE00BA0009E32D4 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF462E42FE00BA0009E32D4 /* DesignSystem.swift */; };
+		6BF462E72FE00CA3009E32D4 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF462E62FE00CA3009E32D4 /* Models.swift */; };
+		6BF462E92FE011A1009E32D4 /* MapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF462E82FE011A1009E32D4 /* MapView.swift */; };
+		6BF462EB2FE01532009E32D4 /* ImageAndLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF462EA2FE01532009E32D4 /* ImageAndLocation.swift */; };
+		6BF462ED2FE01688009E32D4 /* BreweryDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF462EC2FE01688009E32D4 /* BreweryDetailView.swift */; };
+		6BF462EF2FE01707009E32D4 /* BreweryListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF462EE2FE01707009E32D4 /* BreweryListView.swift */; };
+		6BF462F32FE032F3009E32D4 /* Contentview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF462F22FE032F3009E32D4 /* Contentview.swift */; };
+		AA38A92C2C007BD500428A86 /* FavoritesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA38A92B2C007BD500428A86 /* FavoritesView.swift */; };
+		AA51B5BD2BDC08C700C7D4BA /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA51B5BC2BDC08C700C7D4BA /* SettingsView.swift */; };
 		AA51B5C02BDFB4D400C7D4BA /* BreweryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA51B5BF2BDFB4D400C7D4BA /* BreweryService.swift */; };
-		AA51B5C22BDFC53B00C7D4BA /* BreweryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA51B5C12BDFC53B00C7D4BA /* BreweryModels.swift */; };
-		AA51B5C42BDFC57D00C7D4BA /* LocationUtility.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA51B5C32BDFC57D00C7D4BA /* LocationUtility.swift */; };
 		AA5FD5472BD9761200323523 /* BrewspectiveApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA5FD5462BD9761200323523 /* BrewspectiveApp.swift */; };
-		AA5FD5492BD9761200323523 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA5FD5482BD9761200323523 /* ContentView.swift */; };
 		AA5FD54B2BD9761400323523 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA5FD54A2BD9761400323523 /* Assets.xcassets */; };
 		AA5FD54E2BD9761400323523 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA5FD54D2BD9761400323523 /* Preview Assets.xcassets */; };
-		AA5FD5552BD9775100323523 /* BreweryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA5FD5542BD9775100323523 /* BreweryView.swift */; };
-		AA5FD5572BD97D3E00323523 /* BreweryDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA5FD5562BD97D3E00323523 /* BreweryDetailView.swift */; };
-		AA5FD5592BD97F9600323523 /* BrewHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA5FD5582BD97F9600323523 /* BrewHome.swift */; };
-		AA5FD55B2BD97FB900323523 /* BreweryMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA5FD55A2BD97FB900323523 /* BreweryMapView.swift */; };
-		AA5FD55D2BD97FC800323523 /* BreweryTypeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA5FD55C2BD97FC800323523 /* BreweryTypeView.swift */; };
+		AA5FD5592BD97F9600323523 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA5FD5582BD97F9600323523 /* HomeView.swift */; };
 		AA5FD55F2BDA71E400323523 /* NavigationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA5FD55E2BDA71E400323523 /* NavigationManager.swift */; };
-		AA5FD5632BDBB0F900323523 /* Helpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA5FD5622BDBB0F900323523 /* Helpers.swift */; };
-		AA706A542BE3C18E005EFBC3 /* BreweryMapDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA706A532BE3C18E005EFBC3 /* BreweryMapDetailsView.swift */; };
-		AA7562C92BEA33F7000EAA80 /* BreweryTypeViewDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7562C82BEA33F7000EAA80 /* BreweryTypeViewDetail.swift */; };
-		AA7562CB2BEBA5CA000EAA80 /* BreweryCountryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7562CA2BEBA5CA000EAA80 /* BreweryCountryView.swift */; };
-		AA7562CD2BEBB01B000EAA80 /* BreweryCountryViewDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7562CC2BEBB01B000EAA80 /* BreweryCountryViewDetail.swift */; };
-		AA75C4942BF2549A006CB92F /* AddEstablishmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA75C4932BF2549A006CB92F /* AddEstablishmentView.swift */; };
 		AA9A57682C21BD0800C9A979 /* Datenschutzrichtlinie.txt in Resources */ = {isa = PBXBuildFile; fileRef = AA9A57662C21BD0800C9A979 /* Datenschutzrichtlinie.txt */; };
 		AA9A57692C21BD0800C9A979 /* PolíticadePrivacidad.txt in Resources */ = {isa = PBXBuildFile; fileRef = AA9A57672C21BD0800C9A979 /* PolíticadePrivacidad.txt */; };
 		AAC4ADA92C19CAE4000CC134 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AAC4ADA82C19CAE4000CC134 /* Localizable.xcstrings */; };
-		AAC4ADAB2C1B1664000CC134 /* LoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAC4ADAA2C1B1664000CC134 /* LoadingView.swift */; };
-		AAEFF67D2C04CC1A009050D7 /* UpdateEstablishmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAEFF67C2C04CC1A009050D7 /* UpdateEstablishmentView.swift */; };
 		AAFAE4A92BFCB26C00E5FC02 /* PrivacyPolicy.txt in Resources */ = {isa = PBXBuildFile; fileRef = AAFAE4A82BFCB26C00E5FC02 /* PrivacyPolicy.txt */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		AA2D49F72C25CD350064EDAA /* BreweryImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreweryImageView.swift; sourceTree = "<group>"; };
-		AA2D49F92C25CD820064EDAA /* ImageViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageViewer.swift; sourceTree = "<group>"; };
-		AA38A92B2C007BD500428A86 /* FavoriteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteView.swift; sourceTree = "<group>"; };
-		AA51B5BC2BDC08C700C7D4BA /* BrewerySettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrewerySettingsView.swift; sourceTree = "<group>"; };
+		6BF462E42FE00BA0009E32D4 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+		6BF462E62FE00CA3009E32D4 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		6BF462E82FE011A1009E32D4 /* MapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapView.swift; sourceTree = "<group>"; };
+		6BF462EA2FE01532009E32D4 /* ImageAndLocation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageAndLocation.swift; sourceTree = "<group>"; };
+		6BF462EC2FE01688009E32D4 /* BreweryDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreweryDetailView.swift; sourceTree = "<group>"; };
+		6BF462EE2FE01707009E32D4 /* BreweryListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreweryListView.swift; sourceTree = "<group>"; };
+		6BF462F22FE032F3009E32D4 /* Contentview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Contentview.swift; sourceTree = "<group>"; };
+		AA38A92B2C007BD500428A86 /* FavoritesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesView.swift; sourceTree = "<group>"; };
+		AA51B5BC2BDC08C700C7D4BA /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		AA51B5BF2BDFB4D400C7D4BA /* BreweryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreweryService.swift; sourceTree = "<group>"; };
-		AA51B5C12BDFC53B00C7D4BA /* BreweryModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreweryModels.swift; sourceTree = "<group>"; };
-		AA51B5C32BDFC57D00C7D4BA /* LocationUtility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationUtility.swift; sourceTree = "<group>"; };
 		AA5FD5432BD9761200323523 /* Brewspective.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Brewspective.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA5FD5462BD9761200323523 /* BrewspectiveApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrewspectiveApp.swift; sourceTree = "<group>"; };
-		AA5FD5482BD9761200323523 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		AA5FD54A2BD9761400323523 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA5FD54D2BD9761400323523 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
-		AA5FD5542BD9775100323523 /* BreweryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreweryView.swift; sourceTree = "<group>"; };
-		AA5FD5562BD97D3E00323523 /* BreweryDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreweryDetailView.swift; sourceTree = "<group>"; };
-		AA5FD5582BD97F9600323523 /* BrewHome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrewHome.swift; sourceTree = "<group>"; };
-		AA5FD55A2BD97FB900323523 /* BreweryMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreweryMapView.swift; sourceTree = "<group>"; };
-		AA5FD55C2BD97FC800323523 /* BreweryTypeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreweryTypeView.swift; sourceTree = "<group>"; };
+		AA5FD5582BD97F9600323523 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		AA5FD55E2BDA71E400323523 /* NavigationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationManager.swift; sourceTree = "<group>"; };
-		AA5FD5622BDBB0F900323523 /* Helpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Helpers.swift; sourceTree = "<group>"; };
-		AA706A532BE3C18E005EFBC3 /* BreweryMapDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreweryMapDetailsView.swift; sourceTree = "<group>"; };
-		AA7562C82BEA33F7000EAA80 /* BreweryTypeViewDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreweryTypeViewDetail.swift; sourceTree = "<group>"; };
-		AA7562CA2BEBA5CA000EAA80 /* BreweryCountryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreweryCountryView.swift; sourceTree = "<group>"; };
-		AA7562CC2BEBB01B000EAA80 /* BreweryCountryViewDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreweryCountryViewDetail.swift; sourceTree = "<group>"; };
-		AA75C4932BF2549A006CB92F /* AddEstablishmentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddEstablishmentView.swift; sourceTree = "<group>"; };
 		AA9A57662C21BD0800C9A979 /* Datenschutzrichtlinie.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = Datenschutzrichtlinie.txt; sourceTree = "<group>"; };
 		AA9A57672C21BD0800C9A979 /* PolíticadePrivacidad.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = "PolíticadePrivacidad.txt"; sourceTree = "<group>"; };
 		AAC4ADA82C19CAE4000CC134 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
-		AAC4ADAA2C1B1664000CC134 /* LoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingView.swift; sourceTree = "<group>"; };
-		AAEFF67C2C04CC1A009050D7 /* UpdateEstablishmentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateEstablishmentView.swift; sourceTree = "<group>"; };
 		AAFAE4A82BFCB26C00E5FC02 /* PrivacyPolicy.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = PrivacyPolicy.txt; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -85,20 +65,9 @@
 		AA2D04C12BFF22EE00B4C164 /* Map */ = {
 			isa = PBXGroup;
 			children = (
-				AA51B5C32BDFC57D00C7D4BA /* LocationUtility.swift */,
-				AA5FD55A2BD97FB900323523 /* BreweryMapView.swift */,
-				AA706A532BE3C18E005EFBC3 /* BreweryMapDetailsView.swift */,
+				6BF462E82FE011A1009E32D4 /* MapView.swift */,
 			);
 			path = Map;
-			sourceTree = "<group>";
-		};
-		AA2D04C22BFF22FD00B4C164 /* Type */ = {
-			isa = PBXGroup;
-			children = (
-				AA5FD55C2BD97FC800323523 /* BreweryTypeView.swift */,
-				AA7562C82BEA33F7000EAA80 /* BreweryTypeViewDetail.swift */,
-			);
-			path = Type;
 			sourceTree = "<group>";
 		};
 		AA2D04C32BFF230B00B4C164 /* Helpers */ = {
@@ -108,29 +77,17 @@
 				AA9A57662C21BD0800C9A979 /* Datenschutzrichtlinie.txt */,
 				AA9A57672C21BD0800C9A979 /* PolíticadePrivacidad.txt */,
 				AAFAE4A82BFCB26C00E5FC02 /* PrivacyPolicy.txt */,
-				AA75C4932BF2549A006CB92F /* AddEstablishmentView.swift */,
-				AAEFF67C2C04CC1A009050D7 /* UpdateEstablishmentView.swift */,
-				AA5FD5622BDBB0F900323523 /* Helpers.swift */,
+				6BF462E42FE00BA0009E32D4 /* DesignSystem.swift */,
 			);
 			path = Helpers;
-			sourceTree = "<group>";
-		};
-		AA2D04C42BFF232C00B4C164 /* Country */ = {
-			isa = PBXGroup;
-			children = (
-				AA7562CA2BEBA5CA000EAA80 /* BreweryCountryView.swift */,
-				AA7562CC2BEBB01B000EAA80 /* BreweryCountryViewDetail.swift */,
-			);
-			path = Country;
 			sourceTree = "<group>";
 		};
 		AA2D04C52BFF237100B4C164 /* Brewery */ = {
 			isa = PBXGroup;
 			children = (
-				AA2D49F72C25CD350064EDAA /* BreweryImageView.swift */,
-				AA5FD5542BD9775100323523 /* BreweryView.swift */,
-				AA5FD5562BD97D3E00323523 /* BreweryDetailView.swift */,
-				AA2D49F92C25CD820064EDAA /* ImageViewer.swift */,
+				6BF462EC2FE01688009E32D4 /* BreweryDetailView.swift */,
+				6BF462EA2FE01532009E32D4 /* ImageAndLocation.swift */,
+				6BF462EE2FE01707009E32D4 /* BreweryListView.swift */,
 			);
 			path = Brewery;
 			sourceTree = "<group>";
@@ -138,7 +95,7 @@
 		AA2D04C62BFF238600B4C164 /* Settings */ = {
 			isa = PBXGroup;
 			children = (
-				AA51B5BC2BDC08C700C7D4BA /* BrewerySettingsView.swift */,
+				AA51B5BC2BDC08C700C7D4BA /* SettingsView.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -146,7 +103,7 @@
 		AA38A92A2C007BB500428A86 /* Favorites */ = {
 			isa = PBXGroup;
 			children = (
-				AA38A92B2C007BD500428A86 /* FavoriteView.swift */,
+				AA38A92B2C007BD500428A86 /* FavoritesView.swift */,
 			);
 			path = Favorites;
 			sourceTree = "<group>";
@@ -155,7 +112,7 @@
 			isa = PBXGroup;
 			children = (
 				AA51B5BF2BDFB4D400C7D4BA /* BreweryService.swift */,
-				AA51B5C12BDFC53B00C7D4BA /* BreweryModels.swift */,
+				6BF462E62FE00CA3009E32D4 /* Models.swift */,
 			);
 			path = Data;
 			sourceTree = "<group>";
@@ -182,18 +139,15 @@
 				AA38A92A2C007BB500428A86 /* Favorites */,
 				AA2D04C62BFF238600B4C164 /* Settings */,
 				AA2D04C52BFF237100B4C164 /* Brewery */,
-				AA2D04C42BFF232C00B4C164 /* Country */,
 				AA2D04C32BFF230B00B4C164 /* Helpers */,
-				AA2D04C22BFF22FD00B4C164 /* Type */,
 				AA2D04C12BFF22EE00B4C164 /* Map */,
 				AA51B5BE2BDFB4C000C7D4BA /* Data */,
 				AA5FD5462BD9761200323523 /* BrewspectiveApp.swift */,
 				AA5FD55E2BDA71E400323523 /* NavigationManager.swift */,
-				AA5FD5582BD97F9600323523 /* BrewHome.swift */,
-				AAC4ADAA2C1B1664000CC134 /* LoadingView.swift */,
-				AA5FD5482BD9761200323523 /* ContentView.swift */,
+				AA5FD5582BD97F9600323523 /* HomeView.swift */,
 				AA5FD54A2BD9761400323523 /* Assets.xcassets */,
 				AA5FD54C2BD9761400323523 /* Preview Content */,
+				6BF462F22FE032F3009E32D4 /* Contentview.swift */,
 			);
 			path = Brewspective;
 			sourceTree = "<group>";
@@ -250,6 +204,12 @@
 				Base,
 				es,
 				de,
+				fr,
+				nl,
+				it,
+				pl,
+				ja,
+				ko,
 			);
 			mainGroup = AA5FD53A2BD9761200323523;
 			productRefGroup = AA5FD5442BD9761200323523 /* Products */;
@@ -282,29 +242,19 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6BF462EB2FE01532009E32D4 /* ImageAndLocation.swift in Sources */,
+				6BF462EF2FE01707009E32D4 /* BreweryListView.swift in Sources */,
 				AA51B5C02BDFB4D400C7D4BA /* BreweryService.swift in Sources */,
-				AAEFF67D2C04CC1A009050D7 /* UpdateEstablishmentView.swift in Sources */,
-				AA5FD55B2BD97FB900323523 /* BreweryMapView.swift in Sources */,
-				AA5FD5572BD97D3E00323523 /* BreweryDetailView.swift in Sources */,
-				AA5FD5592BD97F9600323523 /* BrewHome.swift in Sources */,
-				AAC4ADAB2C1B1664000CC134 /* LoadingView.swift in Sources */,
-				AA5FD5632BDBB0F900323523 /* Helpers.swift in Sources */,
-				AA75C4942BF2549A006CB92F /* AddEstablishmentView.swift in Sources */,
-				AA7562CD2BEBB01B000EAA80 /* BreweryCountryViewDetail.swift in Sources */,
-				AA5FD5492BD9761200323523 /* ContentView.swift in Sources */,
-				AA7562C92BEA33F7000EAA80 /* BreweryTypeViewDetail.swift in Sources */,
+				6BF462E72FE00CA3009E32D4 /* Models.swift in Sources */,
+				AA5FD5592BD97F9600323523 /* HomeView.swift in Sources */,
+				6BF462E92FE011A1009E32D4 /* MapView.swift in Sources */,
+				6BF462F32FE032F3009E32D4 /* Contentview.swift in Sources */,
+				6BF462E52FE00BA0009E32D4 /* DesignSystem.swift in Sources */,
 				AA5FD5472BD9761200323523 /* BrewspectiveApp.swift in Sources */,
-				AA51B5BD2BDC08C700C7D4BA /* BrewerySettingsView.swift in Sources */,
+				AA51B5BD2BDC08C700C7D4BA /* SettingsView.swift in Sources */,
 				AA5FD55F2BDA71E400323523 /* NavigationManager.swift in Sources */,
-				AA706A542BE3C18E005EFBC3 /* BreweryMapDetailsView.swift in Sources */,
-				AA2D49FA2C25CD820064EDAA /* ImageViewer.swift in Sources */,
-				AA5FD5552BD9775100323523 /* BreweryView.swift in Sources */,
-				AA7562CB2BEBA5CA000EAA80 /* BreweryCountryView.swift in Sources */,
-				AA51B5C42BDFC57D00C7D4BA /* LocationUtility.swift in Sources */,
-				AA51B5C22BDFC53B00C7D4BA /* BreweryModels.swift in Sources */,
-				AA2D49F82C25CD350064EDAA /* BreweryImageView.swift in Sources */,
-				AA38A92C2C007BD500428A86 /* FavoriteView.swift in Sources */,
-				AA5FD55D2BD97FC800323523 /* BreweryTypeView.swift in Sources */,
+				AA38A92C2C007BD500428A86 /* FavoritesView.swift in Sources */,
+				6BF462ED2FE01688009E32D4 /* BreweryDetailView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -437,7 +387,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 12;
+				CURRENT_PROJECT_VERSION = 15;
 				DEVELOPMENT_ASSET_PATHS = "\"Brewspective/Preview Content\"";
 				DEVELOPMENT_TEAM = 57973X84UC;
 				ENABLE_PREVIEWS = YES;
@@ -459,7 +409,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 2.1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = eu.eckodesign.Brewspective;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -479,7 +429,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 12;
+				CURRENT_PROJECT_VERSION = 15;
 				DEVELOPMENT_ASSET_PATHS = "\"Brewspective/Preview Content\"";
 				DEVELOPMENT_TEAM = 57973X84UC;
 				ENABLE_PREVIEWS = YES;
@@ -501,7 +451,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 2.1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = eu.eckodesign.Brewspective;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

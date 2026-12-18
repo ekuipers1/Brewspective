@@ -2,21 +2,24 @@
 //  BrewspectiveApp.swift
 //  Brewspective
 //
-//  Created by Erik Kuipers on 24.04.24.
+//  Redesigned by Erik Kuipers
 //
 
 import SwiftUI
 
 @main
 struct BrewspectiveApp: App {
-    
-    @StateObject var navigationManager = NavigationManager()
-    
+
+    // Shared stores — injected at root so every screen in every tab
+    // reads from and writes to the same source of truth.
+    @StateObject private var favoritesStore     = FavoritesStore()
+    @StateObject private var recentsStore       = RecentBreweriesStore()
+
     var body: some Scene {
         WindowGroup {
-            
             ContentView()
-                .environmentObject(navigationManager)
+                .environmentObject(favoritesStore)
+                .environmentObject(recentsStore)
         }
     }
 }
