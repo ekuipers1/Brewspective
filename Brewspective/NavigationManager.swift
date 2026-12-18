@@ -37,6 +37,24 @@ final class TabSelection: ObservableObject {
     }
 }
 
+// MARK: - Swipe-back with a hidden navigation bar
+// Every screen uses .navigationBarHidden(true) to draw BrewNavBar, which
+// also disables UIKit's edge-swipe back gesture. Becoming the gesture's
+// delegate re-enables it. It is only allowed to begin when there is a
+// screen to go back to, so swiping on a root screen can't freeze the stack.
+
+extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
+    override open func viewDidLoad() {
+        super.viewDidLoad()
+        interactivePopGestureRecognizer?.delegate = self
+    }
+
+    public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard gestureRecognizer === interactivePopGestureRecognizer else { return true }
+        return viewControllers.count > 1
+    }
+}
+
 // MARK: - NavigationManager (compatibility shim)
 // Kept so old screens that haven't been migrated yet still compile.
 // The push/pop methods are no-ops — navigation is now handled by

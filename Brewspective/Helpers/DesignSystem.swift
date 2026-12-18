@@ -296,6 +296,26 @@ struct BrewRow: View {
     }
 }
 
+// MARK: - PlainNavigationRow
+// A NavigationLink inside a List draws its own disclosure chevron, which
+// doubles up with the chevron BrewRow already draws. This keeps the link
+// (so the whole row is tappable) but hides it behind the custom row.
+
+struct PlainNavigationRow<Label: View>: View {
+    let value: NavDestination
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        ZStack {
+            NavigationLink(value: value) { EmptyView() }
+                .opacity(0)
+            label()
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
 // MARK: - BrewCard
 // Generic rounded card container.
 

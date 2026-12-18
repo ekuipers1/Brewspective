@@ -57,38 +57,46 @@ struct FavoritesView: View {
 
     // MARK: List
 
+    // A List (not a ScrollView) is required: .swipeActions only works on List rows.
     private var listBody: some View {
-        ScrollView(showsIndicators: false) {
-            LazyVStack(spacing: 8) {
-                if displayed.isEmpty {
-                    BrewEmptyState(
-                        icon: "magnifyingglass",
-                        title: "No matches",
-                        message: "No favorites match your search"
-                    )
-                } else {
-                    countHeader
+        List {
+            if displayed.isEmpty {
+                BrewEmptyState(
+                    icon: "magnifyingglass",
+                    title: "No matches",
+                    message: "No favorites match your search"
+                )
+                .listRowBackground(Color.brewDark)
+                .listRowSeparator(.hidden)
+            } else {
+                countHeader
+                    .listRowBackground(Color.brewDark)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 0, trailing: 16))
 
-                    ForEach(displayed) { entry in
-                        NavigationLink(value: NavDestination.breweryDetail(id: entry.id)) {
-                            favoriteRow(entry)
+                ForEach(displayed) { entry in
+                    PlainNavigationRow(value: .breweryDetail(id: entry.id)) {
+                        favoriteRow(entry)
+                    }
+                    .listRowBackground(Color.brewDark)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        Button(role: .destructive) {
+                            withAnimation { favoritesStore.remove(id: entry.id) }
+                        } label: {
+                            Label("Remove", systemImage: "heart.slash")
                         }
-                        .buttonStyle(PlainButtonStyle())
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                            Button(role: .destructive) {
-                                withAnimation { favoritesStore.remove(id: entry.id) }
-                            } label: {
-                                Label("Remove", systemImage: "heart.slash")
-                            }
-                            .tint(Color(red: 0.886, green: 0.294, blue: 0.290))
-                        }
+                        .tint(Color(red: 0.886, green: 0.294, blue: 0.290))
                     }
                 }
-                Color.clear.frame(height: 90)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 4)
         }
+        .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, 0)   // keeps the "N saved" header row compact
+        .scrollContentBackground(.hidden)
+        .scrollIndicators(.hidden)
+        .background(Color.brewDark)
     }
 
     // MARK: Count header

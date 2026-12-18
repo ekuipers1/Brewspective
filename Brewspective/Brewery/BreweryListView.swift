@@ -196,29 +196,42 @@ struct BreweryListView: View {
     @EnvironmentObject var tabSelection: TabSelection
     @EnvironmentObject var favoritesStore: FavoritesStore
 
-    var initialType: String     = "All"
-    var initialCountry: Country? = nil
-
     @State private var breweries:     [Brewery] = []
-    @State private var allLoaded:     [Brewery] = []
     @State private var page           = 1
     @State private var hasMore        = true
     @State private var isLoading      = false
     @State private var loadError:     String?   = nil
     @State private var searchText     = ""
     @State private var isSearching    = false
+    @State private var isSearchLoading = false
     @State private var searchResults: [Brewery] = []
-    @State private var activeType:    String    = "All"
-    @State private var activeCountry: Country?  = nil
+    @State private var activeType:    String
+    @State private var activeCountry: Country?
     @State private var showLegend     = false
     @State private var showCountry    = false
+    @State private var didInitialLoad = false
+    // Bumped on every reload so responses for an old filter are ignored.
+    @State private var generation     = 0
 
     private let service = BreweryService()
 
+    // Initial filters are applied once, here, so returning from a detail
+    // screen (which re-fires onAppear) no longer resets the user's choice.
+    init(initialType: String = "All", initialCountry: Country? = nil) {
+        _activeType    = State(initialValue: initialType)
+        _activeCountry = State(initialValue: initialCountry)
+    }
+
+    private var apiType: String? { activeType == "All" ? nil : activeType }
+
+    private var isBusy: Bool { isSearching ? isSearchLoading : isLoading }
+
+    // Browse results are filtered server-side. The search endpoint has no
+    // type filter, so search results are filtered here instead.
     private var displayed: [Brewery] {
-        let base = isSearching ? searchResults : breweries
-        guard activeType != "All" else { return base }
-        return base.filter { $0.breweryType == activeType }
+        guard isSearching else { return breweries }
+        guard let type = apiType else { return searchResults }
+        return searchResults.filter { $0.breweryType == type }
     }
 
     var body: some View {
@@ -283,7 +296,7 @@ struct BreweryListView: View {
 
                 // List — using List for reliable scrolling inside NavigationStack
                 List {
-                    if isLoading && displayed.isEmpty {
+                    if isBusy && displayed.isEmpty {
                         ForEach(0..<8, id: \.self) { _ in
                             BrewLoadingRow()
                                 .listRowBackground(Color.brewDark)
@@ -298,7 +311,22 @@ struct BreweryListView: View {
                         )
                         .listRowBackground(Color.brewDark)
                         .listRowSeparator(.hidden)
-                    } else if displayed.isEmpty && !isLoading {
+
+                        Button(action: {
+                            if isSearching { Task { await runSearch() } } else { reload() }
+                        }) {
+                            Text("Retry")
+                                .font(.subheadline).fontWeight(.semibold)
+                                .foregroundColor(Color.brewDark)
+                                .padding(.horizontal, 24).padding(.vertical, 10)
+                                .background(Color.brewGold)
+                                .clipShape(Capsule())
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                        .frame(maxWidth: .infinity)
+                        .listRowBackground(Color.brewDark)
+                        .listRowSeparator(.hidden)
+                    } else if displayed.isEmpty && !isBusy {
                         BrewEmptyState(
                             icon: "magnifyingglass",
                             title: "No breweries found",
@@ -308,7 +336,7 @@ struct BreweryListView: View {
                         .listRowSeparator(.hidden)
                     } else {
                         ForEach(displayed) { brewery in
-                            NavigationLink(value: NavDestination.breweryDetail(id: brewery.id)) {
+                            PlainNavigationRow(value: .breweryDetail(id: brewery.id)) {
                                 BrewRow(
                                     name: brewery.name,
                                     type: brewery.breweryType,
@@ -322,14 +350,14 @@ struct BreweryListView: View {
                         }
 
                         // Pagination trigger
-                        if !isSearching && hasMore && activeType == "All" {
+                        if !isSearching && hasMore {
                             Color.clear.frame(height: 1)
                                 .listRowBackground(Color.brewDark)
                                 .listRowSeparator(.hidden)
                                 .onAppear { Task { await load() } }
                         }
 
-                        if isLoading && !displayed.isEmpty {
+                        if !isSearching && isLoading && !displayed.isEmpty {
                             HStack(spacing: 10) {
                                 ProgressView().tint(Color.brewAmber)
                                 Text("Loading more…")
@@ -360,34 +388,40 @@ struct BreweryListView: View {
             CountryPickerSheet(selected: $activeCountry)
         }
         .onAppear {
-            activeType    = initialType
-            activeCountry = initialCountry
-            if breweries.isEmpty { Task { await load() } }
+            guard !didInitialLoad else { return }
+            didInitialLoad = true
+            Task { await load() }
         }
-        .onChange(of: activeType)    { _ in if !isSearching { filterLocally() } }
-        .onChange(of: activeCountry) { _ in reload() }
-        .onChange(of: searchText)    { newVal in if newVal.isEmpty { stopSearch() } }
+        .onChange(of: activeType)    { reload() }
+        .onChange(of: activeCountry) { reload() }
+        .onChange(of: searchText)    { _, newVal in if newVal.isEmpty { stopSearch() } }
     }
 
     // MARK: - Data
 
     private func load() async {
         guard hasMore, !isLoading else { return }
+        let requestGeneration = generation
         isLoading = true
         loadError = nil
         do {
             let results = try await service.fetchBreweries(
                 page: page,
+                type: apiType,
                 country: activeCountry?.apiValue
             )
+            // A filter changed while this request was in flight: drop it.
+            // The newer load owns isLoading now.
+            guard requestGeneration == generation else { return }
             if results.isEmpty {
                 hasMore = false
             } else {
-                allLoaded.append(contentsOf: results)
-                breweries = allLoaded
+                let known = Set(breweries.map(\.id))
+                breweries.append(contentsOf: results.filter { !known.contains($0.id) })
                 page += 1
             }
         } catch {
+            guard requestGeneration == generation else { return }
             loadError = error.localizedDescription
         }
         isLoading = false
@@ -395,33 +429,30 @@ struct BreweryListView: View {
 
     private func runSearch() async {
         guard !searchText.trimmingCharacters(in: .whitespaces).isEmpty else { return }
-        isLoading   = true
-        isSearching = true
-        loadError   = nil
+        isSearchLoading = true
+        isSearching     = true
+        loadError       = nil
         do {
             searchResults = try await service.search(query: searchText)
         } catch {
             loadError = error.localizedDescription
         }
-        isLoading = false
+        isSearchLoading = false
     }
 
     private func stopSearch() {
         isSearching   = false
         searchResults = []
-        breweries     = allLoaded
-    }
-
-    private func filterLocally() {
-        breweries = allLoaded
+        loadError     = nil
     }
 
     private func reload() {
-        allLoaded  = []
+        generation += 1
         breweries  = []
         page       = 1
         hasMore    = true
-        activeType = "All"   // reset type filter so country results aren't hidden
+        isLoading  = false
+        loadError  = nil
         Task { await load() }
     }
 }
