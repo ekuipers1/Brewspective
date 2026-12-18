@@ -336,11 +336,11 @@ struct EstablishmentForm: View {
 
     private static let baseTypes = [
         "micro", "nano", "regional", "brewpub", "large", "planning",
-        "bar", "contract", "proprietor", "taproom", "closed"
+        "bar", "contract", "proprietor", "taproom", "beergarden", "cidery", "closed"
     ]
 
     // Keep the brewery's own type selectable even if it isn't in the list
-    // (the API also returns e.g. "beergarden" and "cidery").
+    // (in case the API adds a new type).
     private var typeOptions: [String] {
         Self.baseTypes.contains(selectedType) ? Self.baseTypes : Self.baseTypes + [selectedType]
     }
@@ -581,7 +581,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Brewspective")
                     .font(.headline).fontWeight(.bold).foregroundColor(.white)
-                Text("Your craft beer companion.\n8,000+ breweries worldwide.")
+                Text("Your craft beer companion.\n12,000+ breweries worldwide.")
                     .font(.caption)
                     .foregroundColor(Color.white.opacity(0.5))
                     .lineSpacing(2)

@@ -78,6 +78,10 @@ func brewTypeStyle(for type: String) -> BrewTypeStyle {
         return BrewTypeStyle(tint: Color(red: 0.478, green: 0.718, blue: 0.918), iconName: "signature")
     case "taproom":
         return BrewTypeStyle(tint: Color.brewAmber, iconName: "square.split.bottomrightquarter.fill")
+    case "beergarden":
+        return BrewTypeStyle(tint: Color(red: 0.478, green: 0.800, blue: 0.518), iconName: "tree.fill")
+    case "cidery":
+        return BrewTypeStyle(tint: Color(red: 0.918, green: 0.502, blue: 0.565), iconName: "wineglass.fill")
     case "proprietor":
         return BrewTypeStyle(tint: Color(red: 0.918, green: 0.624, blue: 0.478), iconName: "building.2.fill")
     case "planning":

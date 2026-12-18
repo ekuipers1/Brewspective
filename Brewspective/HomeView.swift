@@ -47,7 +47,7 @@ private struct HeroCard: View {
                         .fontWeight(.bold)
                         .foregroundColor(.white)
 
-                    Text("Search 8,000+ breweries worldwide")
+                    Text("Search 12,000+ breweries worldwide")
                         .font(.subheadline)
                         .foregroundColor(Color.white.opacity(0.55))
                         .padding(.bottom, 4)
@@ -287,15 +287,25 @@ struct HomeView: View {
                 .textCase(.uppercase)
                 .tracking(1.0)
 
-            Group {
-                Text("Find your ") +
-                Text("next pint")
-                    .foregroundColor(Color.brewGold)
-            }
-            .font(.title2)
-            .fontWeight(.bold)
-            .foregroundColor(.white)
+            Text(headline)
+                .font(.title2)
+                .fontWeight(.bold)
+                .foregroundColor(.white)
         }
+    }
+
+    /// One translatable sentence; the **bold** part is drawn in gold. Splitting it
+    /// into "Find your " + "next pint" lost the space and broke word order and
+    /// grammar in other languages.
+    private var headline: AttributedString {
+        var text = AttributedString(localized: "Find your **next pint**")
+        let highlighted = text.runs
+            .filter { $0.inlinePresentationIntent?.contains(.stronglyEmphasized) == true }
+            .map(\.range)
+        for range in highlighted {
+            text[range].foregroundColor = Color.brewGold
+        }
+        return text
     }
 
     // MARK: Quick access grid

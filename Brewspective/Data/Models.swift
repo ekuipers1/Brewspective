@@ -163,7 +163,9 @@ extension Country {
         
         Country(name: "Australia",      flag: "🇦🇺"),
         Country(name: "Austria",        flag: "🇦🇹"),
+        Country(name: "Bahamas",        flag: "🇧🇸"),
         Country(name: "Belgium",        flag: "🇧🇪"),
+        Country(name: "Bermuda",        flag: "🇧🇲"),
         Country(name: "Canada",         flag: "🇨🇦"),
         Country(name: "England",        flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿"),
         Country(name: "Finland",        flag: "🇫🇮"),

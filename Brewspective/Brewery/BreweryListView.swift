@@ -11,8 +11,8 @@ import SwiftUI
 
 private let allTypes: [String] = [
     "All", "micro", "nano", "regional", "brewpub",
-    "large", "bar", "contract", "taproom", "proprietor",
-    "planning", "closed"
+    "large", "bar", "contract", "taproom", "beergarden", "cidery",
+    "proprietor", "planning", "closed"
 ]
 
 private struct TypeFilterRow: View {
@@ -135,7 +135,8 @@ private struct LegendSheet: View {
         ("micro", "micro_description"), ("nano", "nano_description"),
         ("regional", "regional_description"), ("brewpub", "brewpub_description"),
         ("large", "large_description"), ("bar", "bar_description"),
-        ("contract", "contract_description"), ("taproom", "bar_description"),
+        ("contract", "contract_description"), ("taproom", "taproom_description"),
+        ("beergarden", "beergarden_description"), ("cidery", "cidery_description"),
         ("proprietor", "proprietor_description"), ("planning", "planning_description"),
         ("closed", "closed_description"),
     ]
@@ -171,6 +172,7 @@ private struct LegendSheet: View {
                                     .frame(width: 44, height: 44)
                                     .background(style.tint.opacity(0.15))
                                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                    .accessibilityHidden(true)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(item.type.capitalized)
                                         .font(.subheadline).fontWeight(.semibold).foregroundColor(.white)
@@ -213,6 +215,9 @@ struct BreweryListView: View {
     @State private var showLegend     = false
     @State private var showCountry    = false
     @State private var didInitialLoad = false
+    // Real number of breweries for the current type + country (from /meta).
+    // nil while loading or if the request failed.
+    @State private var totalCount:    Int?      = nil
     // Bumped on every reload so responses for an old filter are ignored.
     @State private var generation     = 0
 
@@ -235,6 +240,14 @@ struct BreweryListView: View {
         guard isSearching else { return breweries }
         guard let type = apiType else { return searchResults }
         return searchResults.filter { $0.breweryType == type }
+    }
+
+    /// The count next to the country filter. Browsing shows the real total for
+    /// the filters; searching shows how many results came back.
+    private var shownCount: Int? {
+        let count = isSearching ? displayed.count : totalCount
+        // Nothing to count: the empty state already says so.
+        return count == 0 ? nil : count
     }
 
     var body: some View {
@@ -290,8 +303,8 @@ struct BreweryListView: View {
                     .buttonStyle(PlainButtonStyle())
                     .accessibilityHint("Choose a country to filter by")
                     Spacer()
-                    if !displayed.isEmpty {
-                        Text("\(displayed.count) breweries")
+                    if let count = shownCount {
+                        Text("\(count) breweries")
                             .font(.caption)
                             .foregroundColor(Color.white.opacity(0.3))
                     }
@@ -396,6 +409,7 @@ struct BreweryListView: View {
             guard !didInitialLoad else { return }
             didInitialLoad = true
             Task { await load() }
+            Task { await loadTotal() }
         }
         .onChange(of: activeType)    { reload() }
         .onChange(of: activeCountry) { reload() }
@@ -432,6 +446,13 @@ struct BreweryListView: View {
         isLoading = false
     }
 
+    private func loadTotal() async {
+        let requestGeneration = generation
+        let total = try? await service.fetchTotal(type: apiType, country: activeCountry?.apiValue)
+        guard requestGeneration == generation else { return }
+        totalCount = total
+    }
+
     private func runSearch() async {
         guard !searchText.trimmingCharacters(in: .whitespaces).isEmpty else { return }
         isSearchLoading = true
@@ -458,7 +479,9 @@ struct BreweryListView: View {
         hasMore    = true
         isLoading  = false
         loadError  = nil
+        totalCount = nil
         Task { await load() }
+        Task { await loadTotal() }
     }
 }
 

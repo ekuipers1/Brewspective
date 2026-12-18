@@ -35,6 +35,11 @@ private enum API {
     static let timeout: TimeInterval = 12
 }
 
+/// The part of the /meta response the app uses.
+private struct BreweryMeta: Decodable {
+    let total: Int
+}
+
 // MARK: - BreweryService
 
 final class BreweryService {
@@ -63,6 +68,17 @@ final class BreweryService {
         if let country = country, !country.isEmpty { items.append(URLQueryItem(name: "by_country", value: country)) }
         components.queryItems = items
         return try await fetch([Brewery].self, from: components.url!)
+    }
+
+    /// Total number of breweries matching the filters (the API's /meta endpoint),
+    /// so the list can show the real count rather than the rows loaded so far.
+    func fetchTotal(type: String? = nil, country: String? = nil) async throws -> Int {
+        var components = URLComponents(string: "\(API.base)/meta")!
+        var items: [URLQueryItem] = []
+        if let type    = type,    !type.isEmpty    { items.append(URLQueryItem(name: "by_type",    value: type))    }
+        if let country = country, !country.isEmpty { items.append(URLQueryItem(name: "by_country", value: country)) }
+        components.queryItems = items.isEmpty ? nil : items
+        return try await fetch(BreweryMeta.self, from: components.url!).total
     }
 
     /// Full-text search across name and city.
